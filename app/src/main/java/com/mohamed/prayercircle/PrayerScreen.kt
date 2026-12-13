@@ -56,7 +56,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -143,13 +142,10 @@ fun PrayerScreen(state: PrayerUiState, now: Long, onCity: (Int) -> Unit) {
                         )
                     }
                     drawCircle(Navy.copy(alpha = 0.08f), radius = r, style = Stroke(sw))
-                    rotate(-90f) {
-                        drawArc(
-                            Brush.sweepGradient(listOf(Navy, Blue, Red, Navy), center),
-                            0f, (360f * prog).coerceAtLeast(2f), false, tl, Size(r * 2, r * 2),
-                            style = Stroke(sw, cap = StrokeCap.Round)
-                        )
-                    }
+                    drawArc(
+                        Color(0xFF2F6FED), -90f, (360f * prog).coerceAtLeast(2f), false, tl, Size(r * 2, r * 2),
+                        style = Stroke(sw, cap = StrokeCap.Round)
+                    )
                     val a = Math.toRadians(-90.0 + 360.0 * prog)
                     val d = Offset(center.x + (cos(a) * r).toFloat(), center.y + (sin(a) * r).toFloat())
                     drawCircle(Red, radius = sw * 0.8f, center = d)

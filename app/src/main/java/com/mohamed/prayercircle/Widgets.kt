@@ -12,7 +12,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
-import android.graphics.SweepGradient
 import android.graphics.Typeface
 import android.os.SystemClock
 import android.widget.RemoteViews
@@ -32,10 +31,8 @@ object WidgetArt {
         p.color = Color.argb(30, 10, 36, 99)
         c.drawCircle(cx, cy, r, p)
         val prog = state.progress()
-        p.shader = SweepGradient(cx, cy, intArrayOf(Palette2.NAVY, Palette2.BLUE, Palette2.RED, Palette2.NAVY), floatArrayOf(0f, 0.4f, 0.85f, 1f))
-        c.save(); c.rotate(-90f, cx, cy)
-        c.drawArc(RectF(cx - r, cy - r, cx + r, cy + r), 0f, (360f * prog).coerceAtLeast(3f), false, p)
-        c.restore()
+        p.color = 0xFF2F6FED.toInt()
+        c.drawArc(RectF(cx - r, cy - r, cx + r, cy + r), -90f, (360f * prog).coerceAtLeast(3f), false, p)
         val a = Math.toRadians(-90.0 + 360.0 * prog)
         val dx = cx + (cos(a) * r).toFloat(); val dy = cy + (sin(a) * r).toFloat()
         c.drawCircle(dx, dy, sw * 0.75f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Palette2.RED })
