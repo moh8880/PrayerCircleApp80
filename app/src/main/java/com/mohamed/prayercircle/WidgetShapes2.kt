@@ -16,9 +16,9 @@ import kotlin.math.sin
 
 /** The eight widget designs the user sent as pictures (arc, cards, timeline, compact, gauge, strip, pill, dual). */
 object WidgetShapes2 {
-    private const val G_BLUE = 0xFF1E4FC2.toInt()
-    private const val G_PURPLE = 0xFF6B3FA0.toInt()
-    private const val G_RED = 0xFFE63946.toInt()
+    private val G_BLUE get() = WidgetArt.BLUE
+    private val G_RED get() = WidgetArt.RED
+    private val G_PURPLE get() = androidx.core.graphics.ColorUtils.blendARGB(G_BLUE, G_RED, 0.5f)
 
     private class D(val c: Canvas, val k: Float, val tf: Typeface, val numTf: Typeface) {
         fun paint() = Paint(Paint.ANTI_ALIAS_FLAG)

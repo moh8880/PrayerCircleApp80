@@ -64,14 +64,22 @@ object WidgetArt {
         return l > 0.6
     }
 
+    /** Lighter version of a colour so it stays visible on dark cards. */
+    private fun lift(c: Int, amount: Float): Int {
+        val hsv = FloatArray(3); Color.colorToHSV(c, hsv)
+        hsv[2] = (hsv[2] + amount).coerceAtMost(1f); hsv[1] = (hsv[1] * (1f - amount * 0.5f))
+        return Color.HSVToColor(hsv)
+    }
+
     private fun applyTheme(ctx: Context) {
         light = isLight(Prefs.wBgColor(ctx)) && Prefs.wBgAlpha(ctx) > 0.35f
+        val next = Prefs.wNextColor(ctx); val prog = Prefs.wProgColor(ctx)
         if (light) {
-            BLUE = 0xFF2F6FED.toInt(); TRACK = 0xFFC9CFDB.toInt(); MUTED = 0xFF5B6A80.toInt()
-            NAVY = Palette2.NAVY; RED = Palette2.RED; SOFT = Color.argb(190, 255, 255, 255)
+            BLUE = prog; TRACK = 0xFFC9CFDB.toInt(); MUTED = 0xFF5B6A80.toInt()
+            NAVY = Palette2.NAVY; RED = next; SOFT = Color.argb(190, 255, 255, 255)
         } else {
-            BLUE = 0xFF5B8CFF.toInt(); TRACK = Color.argb(46, 255, 255, 255); MUTED = 0xFFB9C4DC.toInt()
-            NAVY = Color.WHITE; RED = 0xFFFF4D5E.toInt(); SOFT = Color.argb(30, 255, 255, 255)
+            BLUE = lift(prog, 0.15f); TRACK = Color.argb(46, 255, 255, 255); MUTED = 0xFFB9C4DC.toInt()
+            NAVY = Color.WHITE; RED = lift(next, 0.1f); SOFT = Color.argb(30, 255, 255, 255)
         }
     }
 

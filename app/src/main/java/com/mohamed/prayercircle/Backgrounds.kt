@@ -20,11 +20,22 @@ import kotlin.random.Random
 
 object Backgrounds {
     const val CUSTOM = -1
+    const val VIDEO = -2
+    fun videoFile(ctx: Context) = File(ctx.filesDir, "custom_bg.mp4")
+    fun videoFrameFile(ctx: Context) = File(ctx.filesDir, "custom_video_frame.jpg")
     val names = listOf("ليلة كحلي", "ملكي", "لؤلؤي", "زخرفة إسلامية", "قرمزي", "المسجد", "شفق", "جرافيت")
 
     fun customFile(ctx: Context) = File(ctx.filesDir, "custom_bg.jpg")
 
     fun load(ctx: Context, id: Int, w: Int, h: Int): Bitmap {
+        if (id == VIDEO) {
+            val f = videoFrameFile(ctx)
+            if (f.exists()) {
+                val src = BitmapFactory.decodeFile(f.absolutePath)
+                if (src != null) return centerCrop(src, w, h)
+            }
+            return render(0, w, h)
+        }
         if (id == CUSTOM) {
             val f = customFile(ctx)
             if (f.exists()) {
@@ -211,9 +222,11 @@ object WallpaperComposer {
 
     fun draw(
         c: Canvas, w: Float, h: Float, bg: Bitmap?, styleId: Int, look: ClockRenderer.Look, scale: Float, pos: Int,
-        showPrayer: Boolean, state: PrayerUiState?, cal: Calendar, now: Long
+        showPrayer: Boolean, state: PrayerUiState?, cal: Calendar, now: Long, drawBackground: Boolean = true
     ) {
-        if (bg != null) {
+        if (!drawBackground) {
+            // transparent overlay (video plays underneath)
+        } else if (bg != null) {
             c.drawBitmap(bg, null, RectF(0f, 0f, w, h), Paint(Paint.FILTER_BITMAP_FLAG))
         } else {
             c.drawColor(Palette2.NAVY_DEEP)

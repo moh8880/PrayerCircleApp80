@@ -35,6 +35,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.SwapHoriz
@@ -123,6 +124,37 @@ fun WallpaperScreen(now: Long, state: PrayerUiState, accent: Int, fontKey: Strin
         }
     }
 
+    val videoPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        if (uri != null) scope.launch {
+            busy = true
+            Toast.makeText(ctx, "بيتم تجهيز الفيديو…", Toast.LENGTH_SHORT).show()
+            val ok = withContext(Dispatchers.IO) {
+                try {
+                    val tmp = java.io.File(ctx.filesDir, "video_tmp.mp4")
+                    ctx.contentResolver.openInputStream(uri)?.use { inp -> FileOutputStream(tmp).use { inp.copyTo(it) } }
+                    val mmr = android.media.MediaMetadataRetriever()
+                    mmr.setDataSource(tmp.absolutePath)
+                    val frame = mmr.getFrameAtTime(0) ?: mmr.frameAtTime
+                    mmr.release()
+                    if (frame == null) false else {
+                        FileOutputStream(Backgrounds.videoFrameFile(ctx)).use { frame.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+                        tmp.renameTo(Backgrounds.videoFile(ctx))
+                        true
+                    }
+                } catch (e: Exception) { false }
+            }
+            busy = false
+            if (ok) {
+                Prefs.bumpCustomVer(ctx); customVer = Prefs.customVer(ctx)
+                bgId = Backgrounds.VIDEO; Prefs.setWpBg(ctx, bgId)
+                Toast.makeText(ctx, "الفيديو جاهز — دوس «تطبيق الخلفية بالساعة الحية»", Toast.LENGTH_LONG).show()
+            } else Toast.makeText(ctx, "تعذر فتح الفيديو", Toast.LENGTH_SHORT).show()
+        }
+    }
+    val videoThumb = remember(customVer) {
+        if (Backgrounds.videoFrameFile(ctx).exists()) Backgrounds.load(ctx, Backgrounds.VIDEO, 150, 300) else null
+    }
+
     fun applyLive() {
         try {
             val i = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
@@ -180,6 +212,15 @@ fun WallpaperScreen(now: Long, state: PrayerUiState, accent: Int, fontKey: Strin
                         Modifier.align(Alignment.TopCenter).padding(top = 8.dp).width(70.dp).height(18.dp)
                             .clip(RoundedCornerShape(50)).background(Color.Black)
                     )
+                    if (bgId == Backgrounds.VIDEO) Row(
+                        Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).clip(RoundedCornerShape(50))
+                            .background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 10.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Filled.Movie, null, tint = Color.White, modifier = Modifier.size(14.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("فيديو — بيتحرك في الخلفية الحية", color = Color.White, fontSize = 10.sp)
+                    }
                 }
             }
         }
@@ -200,6 +241,25 @@ fun WallpaperScreen(now: Long, state: PrayerUiState, accent: Int, fontKey: Strin
                         modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.85f)).padding(6.dp)) {
                         Icon(Icons.Filled.PhotoLibrary, null, tint = Red)
                         Text("صورتي", fontSize = 11.sp, color = Navy, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+            item {
+                Box(
+                    Modifier.width(70.dp).height(130.dp).clip(RoundedCornerShape(16.dp))
+                        .background(Navy.copy(alpha = 0.06f))
+                        .border(if (bgId == Backgrounds.VIDEO) 3.dp else 1.dp, if (bgId == Backgrounds.VIDEO) Red else Navy.copy(alpha = 0.2f), RoundedCornerShape(16.dp))
+                        .clickable {
+                            if (videoThumb != null && bgId != Backgrounds.VIDEO) { bgId = Backgrounds.VIDEO; Prefs.setWpBg(ctx, bgId) }
+                            else videoPicker.launch("video/*")
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (videoThumb != null) Image(videoThumb.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    Column(horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.85f)).padding(6.dp)) {
+                        Icon(Icons.Filled.Movie, null, tint = Red)
+                        Text(if (videoThumb != null && bgId == Backgrounds.VIDEO) "غيّر الفيديو" else "فيديو", fontSize = 11.sp, color = Navy, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -344,7 +404,8 @@ fun WallpaperScreen(now: Long, state: PrayerUiState, accent: Int, fontKey: Strin
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "سامسونج مش بيسمح بالخلفية الحية على القفل. حط الخلفية على القفل من زرار «القفل» فوق، " +
+                    "سامسونج مش بيسمح بالخلفية الحية على القفل. حط الخلفية على القفل من زرار «القفل» فوق " +
+                        "(ولو فيديو: من إعدادات الخلفية في سامسونج اختار نفس الفيديو للقفل)، " +
                         "وبعدين: الإعدادات ← شاشة القفل ← تعديل ← دوس على الساعة، واختار الفونت وحط اللونين دول:",
                     fontSize = 13.sp, color = Ink
                 )

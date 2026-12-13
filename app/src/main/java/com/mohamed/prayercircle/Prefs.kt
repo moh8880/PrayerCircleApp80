@@ -69,7 +69,13 @@ object Prefs {
     fun wPattern(c: Context) = sp(c).getFloat("w_pattern", 0.14f)
     fun setWPattern(c: Context, v: Float) = sp(c).edit().putFloat("w_pattern", v).apply()
 
-    fun widgetKey(c: Context) = "${wBgColor(c)}-${wBgAlpha(c)}-${wPattern(c)}-${arabicFont(c)}-${clockFont(c)}-${accent(c)}"
+    fun wNextColor(c: Context) = sp(c).getInt("w_next_color", 0xFFE63946.toInt())
+    fun setWNextColor(c: Context, v: Int) = sp(c).edit().putInt("w_next_color", v).apply()
+
+    fun wProgColor(c: Context) = sp(c).getInt("w_prog_color", 0xFF2F6FED.toInt())
+    fun setWProgColor(c: Context, v: Int) = sp(c).edit().putInt("w_prog_color", v).apply()
+
+    fun widgetKey(c: Context) = "${wBgColor(c)}-${wBgAlpha(c)}-${wPattern(c)}-${arabicFont(c)}-${clockFont(c)}-${accent(c)}-${wNextColor(c)}-${wProgColor(c)}"
 
     fun customVer(c: Context) = sp(c).getLong("custom_ver", 0L)
     fun bumpCustomVer(c: Context) = sp(c).edit().putLong("custom_ver", System.currentTimeMillis()).apply()

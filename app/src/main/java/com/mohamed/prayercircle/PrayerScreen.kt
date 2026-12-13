@@ -311,6 +311,8 @@ fun WidgetStyleControls(onChange: () -> Unit) {
     var color by remember { mutableStateOf(Prefs.wBgColor(ctx)) }
     var alpha by remember { mutableStateOf(Prefs.wBgAlpha(ctx)) }
     var pattern by remember { mutableStateOf(Prefs.wPattern(ctx)) }
+    var nextCol by remember { mutableStateOf(Prefs.wNextColor(ctx)) }
+    var progCol by remember { mutableStateOf(Prefs.wProgColor(ctx)) }
     var job by remember { mutableStateOf(0) }
     fun changed() { onChange(); job++; WidgetUpdater.updateAll(ctx) }
     Card(
@@ -344,7 +346,35 @@ fun WidgetStyleControls(onChange: () -> Unit) {
                 onValueChange = { pattern = it }, onValueChangeFinished = { Prefs.setWPattern(ctx, pattern); changed() },
                 colors = SliderDefaults.colors(thumbColor = Red, activeTrackColor = Red, inactiveTrackColor = Navy.copy(alpha = 0.15f))
             )
+            Spacer(Modifier.height(6.dp))
+            Text("لون الصلاة الجاية", fontWeight = FontWeight.Bold, color = Navy, fontSize = 13.sp)
+            AccentRow(nextCol) { nextCol = it; Prefs.setWNextColor(ctx, it); changed() }
+            Spacer(Modifier.height(8.dp))
+            Text("لون الوقت اللي عدّى", fontWeight = FontWeight.Bold, color = Navy, fontSize = 13.sp)
+            AccentRow(progCol) { progCol = it; Prefs.setWProgColor(ctx, it); changed() }
+            Spacer(Modifier.height(8.dp))
             Text("فونت الكلام والأرقام بيتغير من تاب «الساعات».", fontSize = 12.sp, color = Muted)
+        }
+    }
+}
+
+
+val widgetAccents = listOf(
+    0xFFE63946.toInt(), 0xFFFF7A00.toInt(), 0xFFFFC300.toInt(), 0xFFD4AF37.toInt(), 0xFF2ECC71.toInt(), 0xFF00B894.toInt(),
+    0xFF00BCD4.toInt(), 0xFF2F6FED.toInt(), 0xFF1E4FC2.toInt(), 0xFF6C5CE7.toInt(), 0xFFB388FF.toInt(), 0xFFFF4081.toInt(),
+    0xFF8D6E63.toInt(), 0xFFFFFFFF.toInt()
+)
+
+@Composable
+fun AccentRow(selected: Int, onPick: (Int) -> Unit) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
+        items(widgetAccents) { col ->
+            val on = col == selected
+            Box(
+                Modifier.size(if (on) 34.dp else 28.dp).clip(CircleShape).background(Color(col))
+                    .border(if (on) 3.dp else 1.dp, if (on) Navy else Color(0x33000000), CircleShape)
+                    .clickable { onPick(col) }
+            )
         }
     }
 }
