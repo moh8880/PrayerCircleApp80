@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="4dp">
+
+    <ImageView
+        android:id="@+id/dial"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitCenter" />
+
+    <AnalogClock
+        android:id="@+id/clock_light"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:dial="@drawable/dial_transparent"
+        android:hand_hour="@drawable/hand_hour_navy"
+        android:hand_minute="@drawable/hand_minute_navy" />
+
+    <AnalogClock
+        android:id="@+id/clock_dark"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:dial="@drawable/dial_transparent"
+        android:hand_hour="@drawable/hand_hour_white"
+        android:hand_minute="@drawable/hand_minute_white"
+        android:visibility="gone" />
+</FrameLayout>

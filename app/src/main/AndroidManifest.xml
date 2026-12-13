@@ -2,10 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <uses-feature android:name="android.software.live_wallpaper" android:required="false" />
 
     <application
         android:allowBackup="true"
-        android:label="مواقيت الصلاة"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
@@ -21,26 +24,52 @@
         <receiver
             android:name=".PrayerWidgetProvider"
             android:exported="true"
-            android:label="ودجت الصلاة الدائري">
+            android:label="@string/w_prayer">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/prayer_widget_info" />
+                android:resource="@xml/widget_prayer_info" />
         </receiver>
 
         <receiver
             android:name=".ClockWidgetProvider"
             android:exported="true"
-            android:label="ودجت الساعة الذكية">
+            android:label="@string/w_digital">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/clock_widget_info" />
+                android:resource="@xml/widget_digital_info" />
         </receiver>
 
+        <receiver
+            android:name=".AnalogWidgetProvider"
+            android:exported="true"
+            android:label="@string/w_analog">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_analog_info" />
+        </receiver>
+
+        <service
+            android:name=".ClockWallpaperService"
+            android:exported="true"
+            android:label="@string/wp_name"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/clock_wallpaper" />
+        </service>
     </application>
 </manifest>

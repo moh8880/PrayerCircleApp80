@@ -1,0 +1,50 @@
+package com.mohamed.prayercircle
+
+import android.content.Context
+import android.content.SharedPreferences
+
+object Palette2 {
+    const val NAVY = 0xFF0A2463.toInt()
+    const val NAVY_DEEP = 0xFF06143A.toInt()
+    const val BLUE = 0xFF1D3C8F.toInt()
+    const val RED = 0xFFE63946.toInt()
+    const val RED_DEEP = 0xFF8D0F1E.toInt()
+    const val WHITE = 0xFFFFFFFF.toInt()
+    const val INK = 0xFF0F172A.toInt()
+    const val MUTED = 0xFF6B7A90.toInt()
+}
+
+object Prefs {
+    private const val NAME = "prayer_widget_prefs"
+    fun sp(c: Context): SharedPreferences = c.applicationContext.getSharedPreferences(NAME, Context.MODE_PRIVATE)
+
+    fun city(c: Context) = sp(c).getInt("city", 0)
+    fun setCity(c: Context, v: Int) = sp(c).edit().putInt("city", v).apply()
+
+    fun clockStyle(c: Context) = sp(c).getInt("clock_style_v2", 0)
+    fun setClockStyle(c: Context, v: Int) = sp(c).edit().putInt("clock_style_v2", v).apply()
+
+    fun accent(c: Context) = sp(c).getInt("accent_v2", Palette2.RED)
+    fun setAccent(c: Context, v: Int) = sp(c).edit().putInt("accent_v2", v).apply()
+
+    fun widgetBg(c: Context) = sp(c).getInt("widget_bg", 0)
+    fun setWidgetBg(c: Context, v: Int) = sp(c).edit().putInt("widget_bg", v).apply()
+
+    fun wpBg(c: Context) = sp(c).getInt("wp_bg", 0)
+    fun setWpBg(c: Context, v: Int) = sp(c).edit().putInt("wp_bg", v).apply()
+
+    fun wpClock(c: Context) = sp(c).getInt("wp_clock", 4)
+    fun setWpClock(c: Context, v: Int) = sp(c).edit().putInt("wp_clock", v).apply()
+
+    fun wpScale(c: Context) = sp(c).getFloat("wp_scale", 0.62f)
+    fun setWpScale(c: Context, v: Float) = sp(c).edit().putFloat("wp_scale", v).apply()
+
+    fun wpPos(c: Context) = sp(c).getInt("wp_pos", 0)
+    fun setWpPos(c: Context, v: Int) = sp(c).edit().putInt("wp_pos", v).apply()
+
+    fun wpPrayer(c: Context) = sp(c).getBoolean("wp_prayer", true)
+    fun setWpPrayer(c: Context, v: Boolean) = sp(c).edit().putBoolean("wp_prayer", v).apply()
+
+    fun customVer(c: Context) = sp(c).getLong("custom_ver", 0L)
+    fun bumpCustomVer(c: Context) = sp(c).edit().putLong("custom_ver", System.currentTimeMillis()).apply()
+}
