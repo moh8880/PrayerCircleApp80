@@ -23,25 +23,35 @@ import kotlin.math.sin
 
 /** The six prayer-widget shapes, all on a light glass card with an arabesque pattern. */
 object WidgetArt {
-    class Shape(val id: Int, val name: String, val wide: Boolean, val provider: Class<*>)
+    class Shape(val id: Int, val name: String, val wU: Float, val hU: Float, val provider: Class<*>, val radius: Float = 28f) {
+        val wide: Boolean get() = wU / hU > 1.25f
+    }
 
     val shapes = listOf(
-        Shape(0, "حلقة 24 ساعة", false, PrayerWidgetRing::class.java),
-        Shape(1, "شرائح الصلوات", false, PrayerWidgetSegments::class.java),
-        Shape(2, "زهرة الصلوات", false, PrayerWidgetPetals::class.java),
-        Shape(3, "محراب وجدول", false, PrayerWidgetArch::class.java),
-        Shape(4, "صغير", false, PrayerWidgetSmall::class.java),
-        Shape(5, "مسار الشمس", true, PrayerWidgetSun::class.java)
+        Shape(0, "حلقة 24 ساعة", 180f, 180f, PrayerWidgetRing::class.java),
+        Shape(1, "شرائح الصلوات", 180f, 180f, PrayerWidgetSegments::class.java),
+        Shape(2, "زهرة الصلوات", 180f, 180f, PrayerWidgetPetals::class.java),
+        Shape(3, "محراب وجدول", 180f, 180f, PrayerWidgetArch::class.java),
+        Shape(4, "صغير", 180f, 180f, PrayerWidgetSmall::class.java, 40f),
+        Shape(5, "مسار الشمس", 340f, 170f, PrayerWidgetSun::class.java),
+        Shape(6, "القوس الدائري", 340f, 290f, PrayerWidgetArcGauge::class.java),
+        Shape(7, "شبكة البطاقات", 340f, 240f, PrayerWidgetGrid::class.java),
+        Shape(8, "الخط الزمني", 340f, 300f, PrayerWidgetTimeline::class.java),
+        Shape(9, "المربع المدمج", 340f, 200f, PrayerWidgetCompact::class.java),
+        Shape(10, "المؤشر الدائري", 300f, 300f, PrayerWidgetGauge::class.java),
+        Shape(11, "الأفقي السريع", 340f, 110f, PrayerWidgetStrip::class.java, 24f),
+        Shape(12, "زجاجي مصغّر", 340f, 100f, PrayerWidgetPill::class.java, 50f),
+        Shape(13, "المزدوج الرأسي", 340f, 230f, PrayerWidgetDual::class.java)
     )
 
     /** Colours of the text / rings, worked out from the chosen card colour (dark card → white text). */
-    private var BLUE = 0xFF2F6FED.toInt()
-    private var TRACK = 0xFFC9CFDB.toInt()
-    private var MUTED = 0xFF5B6A80.toInt()
-    private var NAVY = Palette2.NAVY
-    private var RED = Palette2.RED
-    private var SOFT = Color.argb(190, 255, 255, 255)
-    private var light = false
+    internal var BLUE = 0xFF2F6FED.toInt()
+    internal var TRACK = 0xFFC9CFDB.toInt()
+    internal var MUTED = 0xFF5B6A80.toInt()
+    internal var NAVY = Palette2.NAVY
+    internal var RED = Palette2.RED
+    internal var SOFT = Color.argb(190, 255, 255, 255)
+    internal var light = false
 
     val bgChoices = listOf(
         0xFF0A2463.toInt(), 0xFF1D3C8F.toInt(), 0xFF000000.toInt(), 0xFF1F2933.toInt(), 0xFF0B3D2E.toInt(), 0xFF14532D.toInt(),
@@ -148,15 +158,19 @@ object WidgetArt {
 
     fun render(ctx: Context, shapeId: Int, state: PrayerUiState, px: Int = 600): Bitmap {
         val shape = shapes.firstOrNull { it.id == shapeId } ?: shapes[0]
-        val wU = if (shape.wide) 340f else 180f
-        val hU = if (shape.wide) 170f else 180f
+        val wU = shape.wU
+        val hU = shape.hU
         val k = px / wU
         val bmp = Bitmap.createBitmap((wU * k).toInt(), (hU * k).toInt(), Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val tf = Fonts.arabicTf(ctx) ?: Typeface.create("sans-serif", Typeface.BOLD)
         val numTf = Fonts.clockTf(ctx) ?: Typeface.create("sans-serif", Typeface.BOLD)
         applyTheme(ctx)
-        card(ctx, c, wU * k, hU * k, k, if (shapeId == 4) 40f else 28f)
+        card(ctx, c, wU * k, hU * k, k, shape.radius)
+        if (shapeId >= 6) {
+            WidgetShapes2.draw(shapeId, c, k, wU, hU, tf, numTf, state, shape.radius)
+            return bmp
+        }
         val x = Ctx(c, k, tf, numTf)
         when (shapeId) {
             1 -> x.segments(state)
@@ -418,5 +432,13 @@ class PrayerWidgetPetals : BaseWidgetProvider()
 class PrayerWidgetArch : BaseWidgetProvider()
 class PrayerWidgetSmall : BaseWidgetProvider()
 class PrayerWidgetSun : BaseWidgetProvider()
+class PrayerWidgetArcGauge : BaseWidgetProvider()
+class PrayerWidgetGrid : BaseWidgetProvider()
+class PrayerWidgetTimeline : BaseWidgetProvider()
+class PrayerWidgetCompact : BaseWidgetProvider()
+class PrayerWidgetGauge : BaseWidgetProvider()
+class PrayerWidgetStrip : BaseWidgetProvider()
+class PrayerWidgetPill : BaseWidgetProvider()
+class PrayerWidgetDual : BaseWidgetProvider()
 class ClockWidgetProvider : BaseWidgetProvider()
 class AnalogWidgetProvider : BaseWidgetProvider()

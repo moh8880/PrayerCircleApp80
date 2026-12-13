@@ -202,7 +202,7 @@ fun PrayerScreen(state: PrayerUiState, now: Long, onCity: (Int) -> Unit) {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 itemsIndexed(WidgetArt.shapes) { i, shape ->
                     Column(
-                        Modifier.width(if (shape.wide) 250.dp else 170.dp).clip(RoundedCornerShape(22.dp))
+                        Modifier.width(if (shape.wide) 260.dp else 180.dp).clip(RoundedCornerShape(22.dp))
                             .background(Brush.linearGradient(listOf(Color(0xFF7D8FB3), Color(0xFFB37D8F))))
                             .padding(10.dp),
                         horizontalAlignment = Alignment.CenterHorizontally

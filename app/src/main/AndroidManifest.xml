@@ -133,6 +133,118 @@
                 android:resource="@xml/w_analog_info" />
         </receiver>
 
+        <receiver
+            android:name=".PrayerWidgetArcGauge"
+            android:exported="true"
+            android:label="@string/w_arcgauge">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/w_arcgauge_info" />
+        </receiver>
+
+        <receiver
+            android:name=".PrayerWidgetGrid"
+            android:exported="true"
+            android:label="@string/w_grid">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/w_grid_info" />
+        </receiver>
+
+        <receiver
+            android:name=".PrayerWidgetTimeline"
+            android:exported="true"
+            android:label="@string/w_timeline">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/w_timeline_info" />
+        </receiver>
+
+        <receiver
+            android:name=".PrayerWidgetCompact"
+            android:exported="true"
+            android:label="@string/w_compact">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/w_compact_info" />
+        </receiver>
+
+        <receiver
+            android:name=".PrayerWidgetGauge"
+            android:exported="true"
+            android:label="@string/w_gauge">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/w_gauge_info" />
+        </receiver>
+
+        <receiver
+            android:name=".PrayerWidgetStrip"
+            android:exported="true"
+            android:label="@string/w_strip">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/w_strip_info" />
+        </receiver>
+
+        <receiver
+            android:name=".PrayerWidgetPill"
+            android:exported="true"
+            android:label="@string/w_pill">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/w_pill_info" />
+        </receiver>
+
+        <receiver
+            android:name=".PrayerWidgetDual"
+            android:exported="true"
+            android:label="@string/w_dual">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/w_dual_info" />
+        </receiver>
+
         <service
             android:name=".ClockWallpaperService"
             android:exported="true"

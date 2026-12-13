@@ -19,4 +19,20 @@
     <string name="w_analog_desc">ساعة عقارب بالشكل اللي تختاره من التطبيق</string>
     <string name="wp_name">خلفية الساعة الحية</string>
     <string name="wp_desc">خلفية بساعة حية والصلاة القادمة</string>
+    <string name="w_arcgauge">مواقيت الصلاة — القوس الدائري</string>
+    <string name="w_arcgauge_desc">مواقيت الصلاة — القوس الدائري</string>
+    <string name="w_grid">مواقيت الصلاة — شبكة البطاقات</string>
+    <string name="w_grid_desc">مواقيت الصلاة — شبكة البطاقات</string>
+    <string name="w_timeline">مواقيت الصلاة — الخط الزمني</string>
+    <string name="w_timeline_desc">مواقيت الصلاة — الخط الزمني</string>
+    <string name="w_compact">مواقيت الصلاة — المربع المدمج</string>
+    <string name="w_compact_desc">مواقيت الصلاة — المربع المدمج</string>
+    <string name="w_gauge">مواقيت الصلاة — المؤشر الدائري</string>
+    <string name="w_gauge_desc">مواقيت الصلاة — المؤشر الدائري</string>
+    <string name="w_strip">مواقيت الصلاة — الأفقي السريع</string>
+    <string name="w_strip_desc">مواقيت الصلاة — الأفقي السريع</string>
+    <string name="w_pill">مواقيت الصلاة — زجاجي مصغّر</string>
+    <string name="w_pill_desc">مواقيت الصلاة — زجاجي مصغّر</string>
+    <string name="w_dual">مواقيت الصلاة — المزدوج الرأسي</string>
+    <string name="w_dual_desc">مواقيت الصلاة — المزدوج الرأسي</string>
 </resources>
