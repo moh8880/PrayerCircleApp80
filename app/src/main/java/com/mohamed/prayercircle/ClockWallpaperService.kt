@@ -72,8 +72,9 @@ class ClockWallpaperService : WallpaperService() {
             val holder = surfaceHolder
             val c = try { holder.lockCanvas() } catch (e: Exception) { null } ?: return
             try {
+                val style = Prefs.wpClock(ctx)
                 WallpaperComposer.draw(
-                    c, w.toFloat(), h.toFloat(), bg, Prefs.wpClock(ctx), Prefs.accent(ctx), Prefs.wpScale(ctx),
+                    c, w.toFloat(), h.toFloat(), bg, style, WallpaperComposer.look(ctx, bg, bgKey, style), Prefs.wpScale(ctx),
                     Prefs.wpPos(ctx), Prefs.wpPrayer(ctx), state, Calendar.getInstance(), now
                 )
             } finally {

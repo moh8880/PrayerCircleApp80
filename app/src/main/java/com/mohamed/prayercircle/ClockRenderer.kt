@@ -28,11 +28,16 @@ object ClockRenderer {
         Style(5, "رياضي", true),
         Style(6, "أحمر ملكي", true),
         Style(7, "الحلقة", true, digital = true),
-        Style(8, "رقمي عريض", true, digital = true),
-        Style(9, "رقمي مزدوج", true, digital = true)
+        Style(8, "ممتد (طويل)", true, digital = true),
+        Style(9, "رقمي مزدوج", true, digital = true),
+        Style(10, "كبسولة", true, digital = true),
+        Style(11, "أفقي", true, digital = true)
     )
 
     fun style(id: Int): Style = styles.firstOrNull { it.id == id } ?: styles[0]
+
+    /** primary = hours / hands colour (null = style default), accent = minutes / second hand. */
+    class Look(val primary: Int?, val accent: Int, val numTf: Typeface?, val textTf: Typeface?)
 
     private val BLACK_TF: Typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
     private val BOLD_TF: Typeface = Typeface.create("sans-serif", Typeface.BOLD)
@@ -49,7 +54,19 @@ object ClockRenderer {
     fun draw(
         c: Canvas, cx: Float, cy: Float, r: Float, styleId: Int, accent: Int, cal: Calendar,
         hands: Boolean = true, seconds: Boolean = true
+    ) = draw(c, cx, cy, r, styleId, Look(null, accent, null, null), cal, hands, seconds)
+
+    private var look = Look(null, Palette2.RED, null, null)
+    private fun numTf(def: Typeface) = look.numTf ?: def
+    private fun txtTf(def: Typeface) = look.textTf ?: def
+    private fun prim(def: Int) = look.primary ?: def
+
+    fun draw(
+        c: Canvas, cx: Float, cy: Float, r: Float, styleId: Int, lk: Look, cal: Calendar,
+        hands: Boolean = true, seconds: Boolean = true
     ) {
+        look = lk
+        val accent = lk.accent
         val h = cal.get(Calendar.HOUR)
         val m = cal.get(Calendar.MINUTE)
         val s = cal.get(Calendar.SECOND)
@@ -68,6 +85,8 @@ object ClockRenderer {
             7 -> ring(c, cx, cy, r, accent, cal, seconds)
             8 -> digitalWide(c, cx, cy, r, accent, cal)
             9 -> digitalStacked(c, cx, cy, r, accent, cal)
+            10 -> capsule(c, cx, cy, r, accent, cal)
+            11 -> horizontal(c, cx, cy, r, accent, cal)
             else -> classic(c, cx, cy, r, accent, t)
         }
     }
@@ -98,9 +117,9 @@ object ClockRenderer {
 
     private fun numerals(
         c: Canvas, cx: Float, cy: Float, radius: Float, labels: List<String>, size: Float,
-        color: Int, tf: Typeface, only: Set<Int>? = null, quarterColor: Int? = null
+        color: Int, tf: Typeface, only: Set<Int>? = null, quarterColor: Int? = null, arabicText: Boolean = false
     ) {
-        val p = paint().apply { textSize = size; typeface = tf; textAlign = Paint.Align.CENTER }
+        val p = paint().apply { textSize = size; typeface = if (arabicText) txtTf(tf) else numTf(tf); textAlign = Paint.Align.CENTER }
         for (i in 0 until 12) {
             if (only != null && i !in only) continue
             val a = Math.toRadians(i * 30.0 - 90.0)
@@ -124,6 +143,7 @@ object ClockRenderer {
         hourW: Float = 0.075f, minW: Float = 0.048f
     ) {
         if (!t.show) return
+        @Suppress("NAME_SHADOWING") val handColor = prim(handColor)
         val shadow = paint().apply { color = Color.argb(45, 0, 0, 0) }
         // soft shadow under hands
         c.save(); c.translate(r * 0.012f, r * 0.02f)
@@ -166,7 +186,7 @@ object ClockRenderer {
         ticks(c, cx, cy, r * 0.87f, r * 0.04f, r * 0.1f, r * 0.012f, r * 0.03f, 0xFF8796AE.toInt(), Palette2.NAVY)
         numerals(c, cx, cy, r * 0.64f, LATIN, r * 0.17f, Palette2.NAVY, BOLD_TF)
         val lbl = paint().apply {
-            color = accent; textSize = r * 0.07f; typeface = MED_TF; textAlign = Paint.Align.CENTER; letterSpacing = 0.2f
+            color = accent; textSize = r * 0.07f; typeface = txtTf(MED_TF); textAlign = Paint.Align.CENTER; letterSpacing = 0.2f
         }
         c.drawText("PRAYER", cx, cy + r * 0.38f, lbl)
         stdHands(c, cx, cy, r, t, Palette2.NAVY, accent, accent)
@@ -182,7 +202,7 @@ object ClockRenderer {
             val a = Math.toRadians(i * 6.0 - 90.0)
             c.drawCircle(cx + (cos(a) * r * 0.84f).toFloat(), cy + (sin(a) * r * 0.84f).toFloat(), r * 0.012f, dot)
         }
-        numerals(c, cx, cy, r * 0.68f, ARABIC, r * 0.2f, Palette2.NAVY, BOLD_TF, quarterColor = accent)
+        numerals(c, cx, cy, r * 0.68f, ARABIC, r * 0.2f, Palette2.NAVY, BOLD_TF, quarterColor = accent, arabicText = true)
         stdHands(c, cx, cy, r, t, Palette2.NAVY, accent, Palette2.NAVY)
     }
 
@@ -244,7 +264,7 @@ object ClockRenderer {
         fillDial(c, cx, cy, r, 0xFF2A2F3B.toInt(), 0xFF101319.toInt())
         ringStroke(c, cx, cy, r * 0.92f, r * 0.15f, 0xFF1B1F28.toInt())
         val num = paint().apply {
-            color = Color.argb(200, 255, 255, 255); textSize = r * 0.075f; typeface = COND_TF; textAlign = Paint.Align.CENTER
+            color = Color.argb(200, 255, 255, 255); textSize = r * 0.075f; typeface = numTf(COND_TF); textAlign = Paint.Align.CENTER
         }
         for (i in 0 until 12) {
             val a = Math.toRadians(i * 30.0 - 90.0)
@@ -305,12 +325,12 @@ object ClockRenderer {
             val sa = Math.toRadians(s * 6.0 - 90.0)
             c.drawCircle(cx + (cos(sa) * track).toFloat(), cy + (sin(sa) * track).toFloat(), sw * 0.32f, dot)
         }
-        val tp = paint().apply { color = Color.WHITE; typeface = BLACK_TF; textAlign = Paint.Align.CENTER }
+        val tp = paint().apply { color = prim(Color.WHITE); typeface = numTf(BLACK_TF); textAlign = Paint.Align.CENTER }
         val txt = "${two(hour12(cal))}:${two(m)}"
         fitText(tp, txt, r * 1.15f, r * 0.42f)
         c.drawText(txt, cx, cy - (tp.ascent() + tp.descent()) / 2f - r * 0.04f, tp)
         val dp = paint().apply {
-            color = Color.argb(200, 255, 255, 255); textSize = r * 0.1f; typeface = MED_TF; textAlign = Paint.Align.CENTER
+            color = Color.argb(200, 255, 255, 255); textSize = r * 0.1f; typeface = txtTf(MED_TF); textAlign = Paint.Align.CENTER
         }
         val d = java.text.SimpleDateFormat("EEE d MMM", Locale("ar", "EG")).format(cal.time)
         c.drawText(d, cx, cy + r * 0.3f, dp)
@@ -318,16 +338,16 @@ object ClockRenderer {
 
     private fun digitalWide(c: Canvas, cx: Float, cy: Float, r: Float, accent: Int, cal: Calendar) {
         val hh = two(hour12(cal)); val mm = two(cal.get(Calendar.MINUTE))
-        val p = paint().apply { typeface = BLACK_TF; textAlign = Paint.Align.LEFT; letterSpacing = -0.04f }
+        val p = paint().apply { typeface = numTf(BLACK_TF); textAlign = Paint.Align.LEFT; letterSpacing = if (look.numTf == null) -0.04f else 0f }
         fitText(p, hh + mm, r * 1.9f, r * 0.95f)
         val wH = p.measureText(hh); val wM = p.measureText(mm)
         val x0 = cx - (wH + wM) / 2f
         val y = cy - (p.ascent() + p.descent()) / 2f + r * 0.08f
         p.setShadowLayer(r * 0.04f, 0f, r * 0.02f, Color.argb(90, 0, 0, 0))
-        p.color = Color.WHITE; c.drawText(hh, x0, y, p)
+        p.color = prim(Color.WHITE); c.drawText(hh, x0, y, p)
         p.color = accent; c.drawText(mm, x0 + wH, y, p)
         val dp = paint().apply {
-            color = Color.WHITE; textSize = r * 0.13f; typeface = BOLD_TF; textAlign = Paint.Align.CENTER
+            color = Color.WHITE; textSize = r * 0.13f; typeface = txtTf(BOLD_TF); textAlign = Paint.Align.CENTER
             setShadowLayer(r * 0.03f, 0f, r * 0.01f, Color.argb(90, 0, 0, 0))
         }
         val d = java.text.SimpleDateFormat("EEEE، d MMMM", Locale("ar", "EG")).format(cal.time)
@@ -336,20 +356,54 @@ object ClockRenderer {
 
     private fun digitalStacked(c: Canvas, cx: Float, cy: Float, r: Float, accent: Int, cal: Calendar) {
         val hh = two(hour12(cal)); val mm = two(cal.get(Calendar.MINUTE))
-        val p = paint().apply { typeface = BLACK_TF; textAlign = Paint.Align.CENTER; letterSpacing = -0.02f }
+        val p = paint().apply { typeface = numTf(BLACK_TF); textAlign = Paint.Align.CENTER; letterSpacing = if (look.numTf == null) -0.02f else 0f }
         fitText(p, "88", r * 1.3f, r * 0.9f)
         p.setShadowLayer(r * 0.04f, 0f, r * 0.02f, Color.argb(90, 0, 0, 0))
         val lineH = -p.ascent() * 0.82f
-        p.color = Color.WHITE; c.drawText(hh, cx, cy - r * 0.04f, p)
+        p.color = prim(Color.WHITE); c.drawText(hh, cx, cy - r * 0.04f, p)
         p.color = accent; c.drawText(mm, cx, cy - r * 0.04f + lineH, p)
         val lp = paint().apply { color = accent; strokeWidth = r * 0.02f; strokeCap = Paint.Cap.ROUND }
         c.drawLine(cx - r * 0.35f, cy + r * 0.02f - lineH * 0.06f, cx + r * 0.35f, cy + r * 0.02f - lineH * 0.06f, lp)
         val dp = paint().apply {
-            color = Color.WHITE; textSize = r * 0.11f; typeface = BOLD_TF; textAlign = Paint.Align.CENTER
+            color = Color.WHITE; textSize = r * 0.11f; typeface = txtTf(BOLD_TF); textAlign = Paint.Align.CENTER
             setShadowLayer(r * 0.03f, 0f, r * 0.01f, Color.argb(90, 0, 0, 0))
         }
         val d = java.text.SimpleDateFormat("EEEE d MMMM", Locale("ar", "EG")).format(cal.time)
         c.drawText(d, cx, cy - r * 0.04f - lineH - r * 0.05f, dp)
+    }
+
+    private fun capsule(c: Canvas, cx: Float, cy: Float, r: Float, accent: Int, cal: Calendar) {
+        val hh = two(hour12(cal)); val mm = two(cal.get(Calendar.MINUTE))
+        val w = r * 1.9f; val h = r * 0.85f
+        val rect = RectF(cx - w / 2f, cy - h / 2f, cx + w / 2f, cy + h / 2f)
+        c.drawRoundRect(rect, h / 2f, h / 2f, paint().apply { color = Color.argb(70, 0, 0, 0) })
+        c.drawRoundRect(rect, h / 2f, h / 2f, paint().apply { style = Paint.Style.STROKE; strokeWidth = r * 0.025f; color = Color.argb(150, 255, 255, 255) })
+        val p = paint().apply { typeface = numTf(BLACK_TF); textAlign = Paint.Align.LEFT }
+        val txt = "$hh:$mm"
+        fitText(p, txt, w * 0.78f, h * 0.7f)
+        val y = cy - (p.ascent() + p.descent()) / 2f
+        val wH = p.measureText("$hh:"); val total = p.measureText(txt)
+        val x0 = cx - total / 2f
+        p.color = prim(Color.WHITE); c.drawText("$hh:", x0, y, p)
+        p.color = accent; c.drawText(mm, x0 + wH, y, p)
+        val dp = paint().apply { color = Color.WHITE; textSize = r * 0.12f; typeface = txtTf(BOLD_TF); textAlign = Paint.Align.CENTER }
+        val d = java.text.SimpleDateFormat("EEEE، d MMMM", Locale("ar", "EG")).format(cal.time)
+        c.drawText(d, cx, rect.top - r * 0.1f, dp)
+    }
+
+    private fun horizontal(c: Canvas, cx: Float, cy: Float, r: Float, accent: Int, cal: Calendar) {
+        val hh = two(hour12(cal)); val mm = two(cal.get(Calendar.MINUTE))
+        val p = paint().apply { typeface = numTf(Typeface.create("sans-serif-light", Typeface.NORMAL)); textAlign = Paint.Align.LEFT }
+        val txt = "$hh:$mm"
+        fitText(p, txt, r * 1.95f, r * 0.75f)
+        p.setShadowLayer(r * 0.03f, 0f, r * 0.015f, Color.argb(80, 0, 0, 0))
+        val y = cy - (p.ascent() + p.descent()) / 2f
+        val wH = p.measureText("$hh:"); val x0 = cx - p.measureText(txt) / 2f
+        p.color = prim(Color.WHITE); c.drawText("$hh:", x0, y, p)
+        p.color = accent; c.drawText(mm, x0 + wH, y, p)
+        val ap = paint().apply { color = accent; textSize = r * 0.13f; typeface = txtTf(BOLD_TF); textAlign = Paint.Align.CENTER }
+        val d = java.text.SimpleDateFormat("EEEE d MMMM", Locale("ar", "EG")).format(cal.time)
+        c.drawText(d, cx, y + r * 0.26f, ap)
     }
 
     /** Small helper used by thumbnails of dark styles. */

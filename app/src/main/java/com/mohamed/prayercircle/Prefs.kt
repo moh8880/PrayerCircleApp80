@@ -45,6 +45,21 @@ object Prefs {
     fun wpPrayer(c: Context) = sp(c).getBoolean("wp_prayer", true)
     fun setWpPrayer(c: Context, v: Boolean) = sp(c).edit().putBoolean("wp_prayer", v).apply()
 
+    fun clockFont(c: Context) = sp(c).getString("clock_font", "antonio_thin") ?: "antonio_thin"
+    fun setClockFont(c: Context, v: String) = sp(c).edit().putString("clock_font", v).apply()
+
+    fun arabicFont(c: Context) = sp(c).getString("arabic_font", "cairo") ?: "cairo"
+    fun setArabicFont(c: Context, v: String) = sp(c).edit().putString("arabic_font", v).apply()
+
+    fun wpAuto(c: Context) = sp(c).getBoolean("wp_auto", true)
+    fun setWpAuto(c: Context, v: Boolean) = sp(c).edit().putBoolean("wp_auto", v).apply()
+
+    fun wpSwap(c: Context) = sp(c).getBoolean("wp_swap", false)
+    fun setWpSwap(c: Context, v: Boolean) = sp(c).edit().putBoolean("wp_swap", v).apply()
+
+    fun wpPrimary(c: Context) = sp(c).getInt("wp_primary", 0xFFFFFFFF.toInt())
+    fun setWpPrimary(c: Context, v: Int) = sp(c).edit().putInt("wp_primary", v).apply()
+
     fun customVer(c: Context) = sp(c).getLong("custom_ver", 0L)
     fun bumpCustomVer(c: Context) = sp(c).edit().putLong("custom_ver", System.currentTimeMillis()).apply()
 }

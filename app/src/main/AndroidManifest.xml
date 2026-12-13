@@ -22,9 +22,9 @@
         </activity>
 
         <receiver
-            android:name=".PrayerWidgetProvider"
+            android:name=".PrayerWidgetRing"
             android:exported="true"
-            android:label="@string/w_prayer">
+            android:label="@string/w_ring">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="android.intent.action.TIME_SET" />
@@ -32,7 +32,77 @@
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/widget_prayer_info" />
+                android:resource="@xml/w_ring_info" />
+        </receiver>
+
+        <receiver
+            android:name=".PrayerWidgetSegments"
+            android:exported="true"
+            android:label="@string/w_segments">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/w_segments_info" />
+        </receiver>
+
+        <receiver
+            android:name=".PrayerWidgetPetals"
+            android:exported="true"
+            android:label="@string/w_petals">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/w_petals_info" />
+        </receiver>
+
+        <receiver
+            android:name=".PrayerWidgetArch"
+            android:exported="true"
+            android:label="@string/w_arch">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/w_arch_info" />
+        </receiver>
+
+        <receiver
+            android:name=".PrayerWidgetSmall"
+            android:exported="true"
+            android:label="@string/w_small">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/w_small_info" />
+        </receiver>
+
+        <receiver
+            android:name=".PrayerWidgetSun"
+            android:exported="true"
+            android:label="@string/w_sun">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/w_sun_info" />
         </receiver>
 
         <receiver
@@ -41,10 +111,12 @@
             android:label="@string/w_digital">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/widget_digital_info" />
+                android:resource="@xml/w_digital_info" />
         </receiver>
 
         <receiver
@@ -53,10 +125,12 @@
             android:label="@string/w_analog">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/widget_analog_info" />
+                android:resource="@xml/w_analog_info" />
         </receiver>
 
         <service

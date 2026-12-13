@@ -17,6 +17,9 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.Typography
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -55,18 +58,7 @@ class MainActivity : ComponentActivity() {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = true
         }
-        setContent {
-            MaterialTheme(
-                colorScheme = lightColorScheme(
-                    primary = Navy, secondary = Red, background = Color.White, surface = Color.White,
-                    onPrimary = Color.White, onSecondary = Color.White
-                )
-            ) {
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    AppRoot()
-                }
-            }
-        }
+        setContent { AppRoot() }
     }
 
     override fun onPause() {
@@ -87,8 +79,42 @@ fun rememberNow(): Long {
     return now
 }
 
+fun appTypography(ff: FontFamily?): Typography {
+    val b = Typography()
+    if (ff == null) return b
+    fun TextStyle.f() = copy(fontFamily = ff)
+    return Typography(
+        displayLarge = b.displayLarge.f(), displayMedium = b.displayMedium.f(), displaySmall = b.displaySmall.f(),
+        headlineLarge = b.headlineLarge.f(), headlineMedium = b.headlineMedium.f(), headlineSmall = b.headlineSmall.f(),
+        titleLarge = b.titleLarge.f(), titleMedium = b.titleMedium.f(), titleSmall = b.titleSmall.f(),
+        bodyLarge = b.bodyLarge.f(), bodyMedium = b.bodyMedium.f(), bodySmall = b.bodySmall.f(),
+        labelLarge = b.labelLarge.f(), labelMedium = b.labelMedium.f(), labelSmall = b.labelSmall.f()
+    )
+}
+
 @Composable
 fun AppRoot() {
+    val ctx = LocalContext.current
+    var arabicFont by remember { mutableStateOf(Prefs.arabicFont(ctx)) }
+    var clockFont by remember { mutableStateOf(Prefs.clockFont(ctx)) }
+    val ff = remember(arabicFont) { Fonts.arabicTf(ctx)?.let { FontFamily(androidx.compose.ui.text.font.Typeface(it)) } }
+    MaterialTheme(
+        colorScheme = lightColorScheme(
+            primary = Navy, secondary = Red, background = Color.White, surface = Color.White,
+            onPrimary = Color.White, onSecondary = Color.White
+        ),
+        typography = appTypography(ff)
+    ) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            AppBody(clockFont, arabicFont,
+                onClockFont = { clockFont = it; Prefs.setClockFont(ctx, it); WidgetUpdater.updateAll(ctx) },
+                onArabicFont = { arabicFont = it; Prefs.setArabicFont(ctx, it); WidgetUpdater.updateAll(ctx) })
+        }
+    }
+}
+
+@Composable
+fun AppBody(clockFont: String, arabicFont: String, onClockFont: (String) -> Unit, onArabicFont: (String) -> Unit) {
     val ctx = LocalContext.current
     var tab by remember { mutableIntStateOf(0) }
     var city by remember { mutableIntStateOf(Prefs.city(ctx)) }
@@ -127,10 +153,10 @@ fun AppRoot() {
         Box(Modifier.padding(pad).fillMaxSize()) {
             when (tab) {
                 0 -> PrayerScreen(stateTick, now, onCity = { city = it; Prefs.setCity(ctx, it); WidgetUpdater.updateAll(ctx) })
-                1 -> ClocksScreen(now, clockStyle, accent,
+                1 -> ClocksScreen(now, clockStyle, accent, clockFont, arabicFont, onClockFont, onArabicFont,
                     onStyle = { clockStyle = it; Prefs.setClockStyle(ctx, it); WidgetUpdater.updateAll(ctx) },
                     onAccent = { accent = it; Prefs.setAccent(ctx, it); WidgetUpdater.updateAll(ctx) })
-                else -> WallpaperScreen(now, stateTick, accent)
+                else -> WallpaperScreen(now, stateTick, accent, clockFont + arabicFont, onAccent = { accent = it; Prefs.setAccent(ctx, it) })
             }
         }
     }

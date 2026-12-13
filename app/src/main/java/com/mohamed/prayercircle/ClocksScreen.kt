@@ -20,10 +20,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -59,12 +62,58 @@ val accentChoices = listOf(
 )
 
 @Composable
-fun ClockFace(styleId: Int, accent: Int, now: Long, modifier: Modifier, seconds: Boolean = true) {
+fun ClockFace(styleId: Int, accent: Int, now: Long, modifier: Modifier, seconds: Boolean = true, primary: Int? = null) {
+    val ctx = LocalContext.current
     Canvas(modifier) {
         val cal = Calendar.getInstance().apply { timeInMillis = now }
+        val look = ClockRenderer.Look(primary, accent, Fonts.clockTf(ctx), Fonts.arabicTf(ctx))
         drawIntoCanvas {
             ClockRenderer.draw(it.nativeCanvas, size.width / 2f, size.height / 2f, size.minDimension / 2f,
-                styleId, accent, cal, hands = true, seconds = seconds)
+                styleId, look, cal, hands = true, seconds = seconds)
+        }
+    }
+}
+
+@Composable
+fun FontPickers(accent: Int, clockFont: String, arabicFont: String, onClockFont: (String) -> Unit, onArabicFont: (String) -> Unit) {
+    val ctx = LocalContext.current
+    Text("فونت الأرقام", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Navy)
+    Spacer(Modifier.height(8.dp))
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(Fonts.clock, key = { it.id }) { d ->
+            val on = d.id == clockFont
+            val fam = remember(d.id) { if (d.file == null) FontFamily.SansSerif else FontFamily(androidx.compose.ui.text.font.Typeface(Fonts.load(ctx, d))) }
+            Column(
+                Modifier.width(96.dp).clip(RoundedCornerShape(16.dp)).background(tileBrush(true))
+                    .border(if (on) 3.dp else 0.dp, if (on) Red else Color.Transparent, RoundedCornerShape(16.dp))
+                    .clickable { onClockFont(d.id) }.padding(vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Row {
+                    Text("05", fontFamily = fam, fontSize = 34.sp, color = Color.White, maxLines = 1)
+                    Text("01", fontFamily = fam, fontSize = 34.sp, color = Color(accent), maxLines = 1)
+                }
+                Text(d.label, fontSize = 10.sp, color = Color.White.copy(alpha = 0.85f), maxLines = 1)
+            }
+        }
+    }
+    Spacer(Modifier.height(14.dp))
+    Text("فونت الكلام العربي", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Navy)
+    Spacer(Modifier.height(8.dp))
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(Fonts.arabic, key = { it.id }) { d ->
+            val on = d.id == arabicFont
+            val fam = remember(d.id) { if (d.file == null) FontFamily.Default else FontFamily(androidx.compose.ui.text.font.Typeface(Fonts.load(ctx, d))) }
+            Column(
+                Modifier.width(104.dp).clip(RoundedCornerShape(16.dp)).background(Color.White)
+                    .border(if (on) 3.dp else 1.dp, if (on) Red else Navy.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
+                    .clickable { onArabicFont(d.id) }.padding(vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text("الفجر", fontFamily = fam, fontSize = 22.sp, color = if (on) Red else Navy, maxLines = 1)
+                Text("5:07 ص", fontFamily = fam, fontSize = 13.sp, color = Muted, maxLines = 1)
+                Text(d.label, fontSize = 10.sp, color = Muted, maxLines = 1)
+            }
         }
     }
 }
@@ -73,7 +122,11 @@ fun tileBrush(dark: Boolean): Brush =
     if (dark) Brush.verticalGradient(listOf(Blue, NavyDeep)) else Brush.verticalGradient(listOf(Color(0xFFEFF3FA), Color(0xFFDCE3EF)))
 
 @Composable
-fun ClocksScreen(now: Long, selected: Int, accent: Int, onStyle: (Int) -> Unit, onAccent: (Int) -> Unit) {
+fun ClocksScreen(
+    now: Long, selected: Int, accent: Int, clockFont: String, arabicFont: String,
+    onClockFont: (String) -> Unit, onArabicFont: (String) -> Unit,
+    onStyle: (Int) -> Unit, onAccent: (Int) -> Unit
+) {
     val ctx = LocalContext.current
     var widgetBg by remember { mutableIntStateOf(Prefs.widgetBg(ctx)) }
     val sel = ClockRenderer.style(selected)
@@ -122,11 +175,13 @@ fun ClocksScreen(now: Long, selected: Int, accent: Int, onStyle: (Int) -> Unit, 
                     }
                 }
                 Spacer(Modifier.height(16.dp))
+                FontPickers(accent, clockFont, arabicFont, onClockFont, onArabicFont)
+                Spacer(Modifier.height(16.dp))
                 Text("الأشكال", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Navy)
             }
         }
 
-        items(ClockRenderer.styles, key = { it.id }) { st ->
+        gridItems(ClockRenderer.styles, key = { it.id }) { st ->
             val on = st.id == selected
             Column(
                 Modifier.clip(RoundedCornerShape(24.dp))
@@ -191,7 +246,7 @@ fun ClocksScreen(now: Long, selected: Int, accent: Int, onStyle: (Int) -> Unit, 
                 }
                 if (sel.digital) {
                     Spacer(Modifier.height(8.dp))
-                    Text("ملحوظة: الأشكال الرقمية بتظهر في الخلفية الحية، وودجت العقارب بياخد الشكل «كحلي فاخر» معاها.",
+                    Text("ملحوظة: ودجت العقارب بياخد الشكل «كحلي فاخر» لما تختار شكل رقمي، والودجت الرقمي بياخد الفونت اللي اخترته.",
                         fontSize = 12.sp, color = Muted)
                 }
                 Spacer(Modifier.height(20.dp))

@@ -18,6 +18,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -182,19 +185,43 @@ fun PrayerScreen(state: PrayerUiState, now: Long, onCity: (Int) -> Unit) {
                     }
                 }
             }
-            Spacer(Modifier.height(16.dp))
-            Button(
-                onClick = {
-                    if (!WidgetUpdater.requestPin(ctx, PrayerWidgetProvider::class.java))
-                        Toast.makeText(ctx, "أضف ودجت «مواقيت الصلاة» من قائمة الودجت في الشاشة الرئيسية", Toast.LENGTH_LONG).show()
-                },
-                modifier = Modifier.fillMaxWidth().height(54.dp),
-                shape = RoundedCornerShape(18.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Navy)
-            ) {
-                Icon(Icons.Filled.AddToHomeScreen, null)
-                Spacer(Modifier.width(8.dp))
-                Text("إضافة ودجت الصلاة للشاشة", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(18.dp))
+            Text("أشكال ودجت الصلاة", fontSize = 17.sp, fontWeight = FontWeight.Black, color = Navy)
+            Text("دوس «إضافة» عشان تحطه على الشاشة الرئيسية", fontSize = 12.sp, color = Muted)
+            Spacer(Modifier.height(10.dp))
+            val fontKey = Prefs.arabicFont(ctx) + Prefs.clockFont(ctx)
+            val thumbs = remember(state.nextMillis, now / 60_000L, fontKey) {
+                WidgetArt.shapes.map { WidgetArt.render(ctx, it.id, state, 420) }
+            }
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                itemsIndexed(WidgetArt.shapes) { i, shape ->
+                    Column(
+                        Modifier.width(if (shape.wide) 250.dp else 170.dp).clip(RoundedCornerShape(22.dp))
+                            .background(Brush.linearGradient(listOf(Color(0xFF1D3C8F), Color(0xFF8D2A45))))
+                            .padding(10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Box(Modifier.height(150.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            Image(thumbs[i].asImageBitmap(), null, modifier = Modifier.fillMaxSize())
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text(shape.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Spacer(Modifier.height(6.dp))
+                        Button(
+                            onClick = {
+                                if (!WidgetUpdater.requestPin(ctx, shape.provider))
+                                    Toast.makeText(ctx, "أضفه من قائمة الودجت في الشاشة الرئيسية", Toast.LENGTH_LONG).show()
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Red),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 4.dp)
+                        ) {
+                            Icon(Icons.Filled.AddToHomeScreen, null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("إضافة", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
             }
         }
     }

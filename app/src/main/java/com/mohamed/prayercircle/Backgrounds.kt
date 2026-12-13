@@ -195,8 +195,22 @@ object Backgrounds {
 
 /** Composes background + clock + next-prayer pill. Used by the live wallpaper and the in-app preview. */
 object WallpaperComposer {
+    /** Works out the clock colours + fonts for the wallpaper from the saved settings. */
+    fun look(ctx: android.content.Context, bg: Bitmap?, bgKey: String, styleId: Int): ClockRenderer.Look {
+        val dark = ClockRenderer.style(styleId).dark
+        var primary: Int; var accent: Int
+        if (Prefs.wpAuto(ctx)) {
+            val (a, b) = ColorExtract.pick(bg, bgKey)
+            primary = a; accent = b
+        } else {
+            primary = Prefs.wpPrimary(ctx); accent = Prefs.accent(ctx)
+        }
+        if (Prefs.wpSwap(ctx)) { val t = primary; primary = accent; accent = t }
+        return ClockRenderer.Look(if (dark) primary else null, accent, Fonts.clockTf(ctx), Fonts.arabicTf(ctx))
+    }
+
     fun draw(
-        c: Canvas, w: Float, h: Float, bg: Bitmap?, styleId: Int, accent: Int, scale: Float, pos: Int,
+        c: Canvas, w: Float, h: Float, bg: Bitmap?, styleId: Int, look: ClockRenderer.Look, scale: Float, pos: Int,
         showPrayer: Boolean, state: PrayerUiState?, cal: Calendar, now: Long
     ) {
         if (bg != null) {
@@ -212,13 +226,13 @@ object WallpaperComposer {
         val r = w * scale / 2f
         val cx = w / 2f
         val cy = if (pos == 0) max(h * 0.11f + r, h * 0.3f) else h * 0.47f
-        ClockRenderer.draw(c, cx, cy, r, styleId, accent, cal, hands = true, seconds = true)
+        ClockRenderer.draw(c, cx, cy, r, styleId, look, cal, hands = true, seconds = true)
 
         if (showPrayer && state != null) {
             val text = "${state.nextName}  ${state.nextLabel}   •   بعد ${PrayerCalculator.formatRemaining(state.remainingMs(now), false)}"
             val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.WHITE; textSize = w * 0.04f
-                typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
+                typeface = look.textTf ?: android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
                 textAlign = Paint.Align.CENTER
             }
             val tw = tp.measureText(text)
@@ -229,11 +243,9 @@ object WallpaperComposer {
             c.drawRoundRect(rect, ph / 2f, ph / 2f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 style = Paint.Style.STROKE; strokeWidth = w * 0.003f; color = Color.argb(90, 255, 255, 255)
             })
-            val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accent }
+            val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = look.accent }
             c.drawCircle(rect.right - ph * 0.45f, rect.centerY(), ph * 0.11f, dot)
             c.drawText(text, cx - ph * 0.12f, rect.centerY() - (tp.ascent() + tp.descent()) / 2f, tp)
         }
     }
-
-    fun srcRect(b: Bitmap) = Rect(0, 0, b.width, b.height)
 }

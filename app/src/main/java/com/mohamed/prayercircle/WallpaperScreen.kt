@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Smartphone
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -77,7 +78,7 @@ import java.util.Calendar
 import kotlin.math.max
 
 @Composable
-fun WallpaperScreen(now: Long, state: PrayerUiState, accent: Int) {
+fun WallpaperScreen(now: Long, state: PrayerUiState, accent: Int, fontKey: String, onAccent: (Int) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var bgId by remember { mutableIntStateOf(Prefs.wpBg(ctx)) }
@@ -87,6 +88,9 @@ fun WallpaperScreen(now: Long, state: PrayerUiState, accent: Int) {
     var showPrayer by remember { mutableStateOf(Prefs.wpPrayer(ctx)) }
     var customVer by remember { mutableLongStateOf(Prefs.customVer(ctx)) }
     var busy by remember { mutableStateOf(false) }
+    var auto by remember { mutableStateOf(Prefs.wpAuto(ctx)) }
+    var swap by remember { mutableStateOf(Prefs.wpSwap(ctx)) }
+    var primary by remember { mutableIntStateOf(Prefs.wpPrimary(ctx)) }
 
     val thumbs = remember { Backgrounds.names.indices.map { Backgrounds.render(it, 150, 300) } }
     val customThumb = remember(customVer) {
@@ -166,7 +170,9 @@ fun WallpaperScreen(now: Long, state: PrayerUiState, accent: Int) {
                     Canvas(Modifier.fillMaxSize()) {
                         val cal = Calendar.getInstance().apply { timeInMillis = now }
                         drawIntoCanvas {
-                            WallpaperComposer.draw(it.nativeCanvas, size.width, size.height, previewBg, clock, accent, scale, pos,
+                            @Suppress("UNUSED_VARIABLE") val deps = listOf(auto, swap, primary, accent, fontKey)
+                            val look = WallpaperComposer.look(ctx, previewBg, "prev-$bgId-$customVer", clock)
+                            WallpaperComposer.draw(it.nativeCanvas, size.width, size.height, previewBg, clock, look, scale, pos,
                                 showPrayer, state, cal, now)
                         }
                     }
@@ -229,6 +235,45 @@ fun WallpaperScreen(now: Long, state: PrayerUiState, accent: Int) {
         }
 
         Spacer(Modifier.height(18.dp))
+        SectionTitle("ألوان الساعة")
+        val picked = remember(bgId, customVer) { ColorExtract.pick(previewBg, "prev-$bgId-$customVer") }
+        Card(
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            elevation = CardDefaults.cardElevation(2.dp)
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("ألوان تلقائية من الخلفية", fontWeight = FontWeight.Bold, color = Navy, modifier = Modifier.weight(1f))
+                    Switch(
+                        checked = auto, onCheckedChange = { auto = it; Prefs.setWpAuto(ctx, it) },
+                        colors = SwitchDefaults.colors(checkedTrackColor = Red, checkedThumbColor = Color.White)
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                val c1 = if (auto) picked.first else primary
+                val c2 = if (auto) picked.second else accent
+                val (hc, mc) = if (swap) Pair(c2, c1) else Pair(c1, c2)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Swatch("الساعات", hc); Spacer(Modifier.width(12.dp)); Swatch("الدقايق", mc)
+                    Spacer(Modifier.weight(1f))
+                    OutlinedButton(onClick = { swap = !swap; Prefs.setWpSwap(ctx, swap) }, shape = RoundedCornerShape(14.dp)) {
+                        Icon(Icons.Filled.SwapHoriz, null, tint = Navy); Spacer(Modifier.width(4.dp))
+                        Text("اعكس", color = Navy, fontWeight = FontWeight.Bold)
+                    }
+                }
+                if (!auto) {
+                    Spacer(Modifier.height(12.dp))
+                    Text("لون الساعات", fontSize = 13.sp, color = Muted)
+                    ColorRow(primary) { primary = it; Prefs.setWpPrimary(ctx, it) }
+                    Spacer(Modifier.height(8.dp))
+                    Text("لون الدقايق", fontSize = 13.sp, color = Muted)
+                    ColorRow(accent) { onAccent(it) }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(18.dp))
         Card(
             shape = RoundedCornerShape(22.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -237,7 +282,7 @@ fun WallpaperScreen(now: Long, state: PrayerUiState, accent: Int) {
             Column(Modifier.padding(16.dp)) {
                 Text("حجم الساعة", fontWeight = FontWeight.Bold, color = Navy)
                 Slider(
-                    value = scale, onValueChange = { scale = it; Prefs.setWpScale(ctx, it) }, valueRange = 0.4f..0.9f,
+                    value = scale, onValueChange = { scale = it; Prefs.setWpScale(ctx, it) }, valueRange = 0.4f..0.98f,
                     colors = SliderDefaults.colors(thumbColor = Red, activeTrackColor = Red, inactiveTrackColor = Navy.copy(alpha = 0.15f))
                 )
                 Text("مكان الساعة", fontWeight = FontWeight.Bold, color = Navy)
@@ -287,7 +332,58 @@ fun WallpaperScreen(now: Long, state: PrayerUiState, accent: Int) {
                 applyStatic(WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)
             }
         }
+        Spacer(Modifier.height(18.dp))
+        Card(
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = Navy.copy(alpha = 0.05f))
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Lock, null, tint = Red); Spacer(Modifier.width(8.dp))
+                    Text("ساعة شاشة القفل (سامسونج)", fontWeight = FontWeight.Black, color = Navy)
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "سامسونج مش بيسمح بالخلفية الحية على القفل. حط الخلفية على القفل من زرار «القفل» فوق، " +
+                        "وبعدين: الإعدادات ← شاشة القفل ← تعديل ← دوس على الساعة، واختار الفونت وحط اللونين دول:",
+                    fontSize = 13.sp, color = Ink
+                )
+                Spacer(Modifier.height(8.dp))
+                val lc = remember(bgId, customVer, auto, swap, primary, accent) {
+                    val l = WallpaperComposer.look(ctx, previewBg, "prev-$bgId-$customVer", 8)
+                    Pair(l.primary ?: android.graphics.Color.WHITE, l.accent)
+                }
+                Row { Swatch("الساعات", lc.first, true); Spacer(Modifier.width(16.dp)); Swatch("الدقايق", lc.second, true) }
+            }
+        }
         Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun Swatch(label: String, color: Int, hex: Boolean = false) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(28.dp).clip(CircleShape).background(Color(color)).border(1.dp, Navy.copy(alpha = 0.2f), CircleShape))
+        Spacer(Modifier.width(6.dp))
+        Column {
+            Text(label, fontSize = 12.sp, color = Navy, fontWeight = FontWeight.Bold)
+            if (hex) Text(String.format("#%06X", 0xFFFFFF and color), fontSize = 11.sp, color = Muted)
+        }
+    }
+}
+
+@Composable
+private fun ColorRow(selected: Int, onPick: (Int) -> Unit) {
+    val list = listOf(0xFFFFFFFF.toInt()) + accentChoices.filter { it != 0xFFFFFFFF.toInt() } + listOf(0xFF76FF03.toInt(), 0xFF00E5FF.toInt(), 0xFFFF4081.toInt())
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
+        items(list) { col ->
+            val on = col == selected
+            Box(
+                Modifier.size(if (on) 34.dp else 28.dp).clip(CircleShape).background(Color(col))
+                    .border(if (on) 3.dp else 1.dp, if (on) Navy else Color(0x33000000), CircleShape)
+                    .clickable { onPick(col) }
+            )
+        }
     }
 }
 

@@ -1,10 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">مواقيت الصلاة</string>
-    <string name="w_prayer">مواقيت الصلاة</string>
-    <string name="w_prayer_desc">الصلاة القادمة مع عدّاد تنازلي وجدول اليوم</string>
+    <string name="w_ring">مواقيت الصلاة — حلقة 24 ساعة</string>
+    <string name="w_ring_desc">مواقيت الصلاة — حلقة 24 ساعة</string>
+    <string name="w_segments">مواقيت الصلاة — شرائح الصلوات</string>
+    <string name="w_segments_desc">مواقيت الصلاة — شرائح الصلوات</string>
+    <string name="w_petals">مواقيت الصلاة — زهرة الصلوات</string>
+    <string name="w_petals_desc">مواقيت الصلاة — زهرة الصلوات</string>
+    <string name="w_arch">مواقيت الصلاة — محراب وجدول</string>
+    <string name="w_arch_desc">مواقيت الصلاة — محراب وجدول</string>
+    <string name="w_small">مواقيت الصلاة — صغير</string>
+    <string name="w_small_desc">مواقيت الصلاة — صغير</string>
+    <string name="w_sun">مواقيت الصلاة — مسار الشمس</string>
+    <string name="w_sun_desc">مواقيت الصلاة — مسار الشمس</string>
     <string name="w_digital">ساعة رقمية</string>
-    <string name="w_digital_desc">ساعة رقمية مع التاريخ والصلاة القادمة</string>
+    <string name="w_digital_desc">ساعة رقمية</string>
     <string name="w_analog">ساعة عقارب</string>
     <string name="w_analog_desc">ساعة عقارب بالشكل اللي تختاره من التطبيق</string>
     <string name="wp_name">خلفية الساعة الحية</string>
