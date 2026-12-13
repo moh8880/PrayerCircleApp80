@@ -34,11 +34,44 @@ object WidgetArt {
         Shape(5, "مسار الشمس", true, PrayerWidgetSun::class.java)
     )
 
-    private const val BLUE = 0xFF2F6FED.toInt()
-    private const val TRACK = 0xFFC9CFDB.toInt()
-    private const val MUTED = 0xFF5B6A80.toInt()
-    private val NAVY = Palette2.NAVY
-    private val RED = Palette2.RED
+    /** Colours of the text / rings, worked out from the chosen card colour (dark card → white text). */
+    private var BLUE = 0xFF2F6FED.toInt()
+    private var TRACK = 0xFFC9CFDB.toInt()
+    private var MUTED = 0xFF5B6A80.toInt()
+    private var NAVY = Palette2.NAVY
+    private var RED = Palette2.RED
+    private var SOFT = Color.argb(190, 255, 255, 255)
+    private var light = false
+
+    val bgChoices = listOf(
+        0xFF0A2463.toInt(), 0xFF1D3C8F.toInt(), 0xFF000000.toInt(), 0xFF1F2933.toInt(), 0xFF0B3D2E.toInt(), 0xFF14532D.toInt(),
+        0xFF5B0E1A.toInt(), 0xFF8D0F1E.toInt(), 0xFF3B1E54.toInt(), 0xFF0F4C5C.toInt(), 0xFF4A2C17.toInt(), 0xFF7A5C2E.toInt(),
+        0xFF5E6B7D.toInt(), 0xFFFFFFFF.toInt(), 0xFFF3EEE3.toInt(), 0xFFE3EAF6.toInt()
+    )
+
+    fun isLight(color: Int): Boolean {
+        val l = (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) / 255.0
+        return l > 0.6
+    }
+
+    private fun applyTheme(ctx: Context) {
+        light = isLight(Prefs.wBgColor(ctx)) && Prefs.wBgAlpha(ctx) > 0.35f
+        if (light) {
+            BLUE = 0xFF2F6FED.toInt(); TRACK = 0xFFC9CFDB.toInt(); MUTED = 0xFF5B6A80.toInt()
+            NAVY = Palette2.NAVY; RED = Palette2.RED; SOFT = Color.argb(190, 255, 255, 255)
+        } else {
+            BLUE = 0xFF5B8CFF.toInt(); TRACK = Color.argb(46, 255, 255, 255); MUTED = 0xFFB9C4DC.toInt()
+            NAVY = Color.WHITE; RED = 0xFFFF4D5E.toInt(); SOFT = Color.argb(30, 255, 255, 255)
+        }
+    }
+
+    private var patternBmp: Bitmap? = null
+    private fun pattern(ctx: Context): Bitmap? {
+        if (patternBmp == null) patternBmp = try {
+            ctx.assets.open("arabesque.png").use { android.graphics.BitmapFactory.decodeStream(it) }
+        } catch (e: Exception) { null }
+        return patternBmp
+    }
 
     private class Ctx(val c: Canvas, val k: Float, val tf: Typeface, val numTf: Typeface)
 
@@ -59,31 +92,32 @@ object WidgetArt {
         path.close()
     }
 
-    /** Light frosted card + arabesque lattice. */
-    fun card(c: Canvas, w: Float, h: Float, k: Float, radius: Float) {
+    /** Card in the chosen colour + transparency, with the rosette arabesque behind. */
+    fun card(ctx: Context, c: Canvas, w: Float, h: Float, k: Float, radius: Float) {
         val rect = RectF(0f, 0f, w, h)
         val clip = Path().apply { addRoundRect(rect, radius * k, radius * k, Path.Direction.CW) }
+        val base = Prefs.wBgColor(ctx)
+        val alpha = (Prefs.wBgAlpha(ctx) * 255).toInt().coerceIn(0, 255)
+        val hsv = FloatArray(3); Color.colorToHSV(base, hsv)
+        val top = Color.HSVToColor(alpha, floatArrayOf(hsv[0], hsv[1], (hsv[2] * 1.25f + 0.04f).coerceAtMost(1f)))
+        val bottom = Color.HSVToColor(alpha, floatArrayOf(hsv[0], hsv[1], hsv[2] * 0.7f))
         c.save(); c.clipPath(clip)
-        c.drawRect(rect, Paint().apply { color = Color.argb(158, 255, 255, 255) })
-        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 0.9f * k; color = Color.argb(41, 10, 36, 99) }
-        val cell = 40f * k
-        var y = 0f
-        while (y < h + cell) {
-            var x = 0f
-            while (x < w + cell) {
-                val path = Path()
-                star(path, x + 20 * k, y + 20 * k, 13 * k)
-                star(path, x + 20 * k, y + 20 * k, 7 * k)
-                star(path, x, y, 9 * k)
-                c.drawPath(path, p)
-                c.drawCircle(x + 20 * k, y + 20 * k, 3 * k, p)
-                x += cell
+        c.drawRect(rect, Paint().apply {
+            shader = android.graphics.LinearGradient(0f, 0f, w, h, top, bottom, android.graphics.Shader.TileMode.CLAMP)
+        })
+        val pat = pattern(ctx)
+        if (pat != null) {
+            val side = maxOf(w, h)
+            val dst = RectF((w - side) / 2f, (h - side) / 2f, (w + side) / 2f, (h + side) / 2f)
+            val pp = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG).apply {
+                this.alpha = (Prefs.wPattern(ctx) * 255).toInt().coerceIn(0, 255)
+                if (light) colorFilter = android.graphics.PorterDuffColorFilter(Palette2.NAVY, android.graphics.PorterDuff.Mode.SRC_IN)
             }
-            y += cell
+            c.drawBitmap(pat, null, dst, pp)
         }
         c.restore()
         c.drawRoundRect(RectF(0.5f * k, 0.5f * k, w - 0.5f * k, h - 0.5f * k), radius * k, radius * k,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1f * k; color = Color.argb(128, 255, 255, 255) })
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1f * k; color = Color.argb(70, 255, 255, 255) })
     }
 
     private fun Ctx.text(x: Float, y: Float, size: Float, color: Int, t: String, num: Boolean = false) {
@@ -121,7 +155,8 @@ object WidgetArt {
         val c = Canvas(bmp)
         val tf = Fonts.arabicTf(ctx) ?: Typeface.create("sans-serif", Typeface.BOLD)
         val numTf = Fonts.clockTf(ctx) ?: Typeface.create("sans-serif", Typeface.BOLD)
-        card(c, wU * k, hU * k, k, if (shapeId == 4) 40f else 28f)
+        applyTheme(ctx)
+        card(ctx, c, wU * k, hU * k, k, if (shapeId == 4) 40f else 28f)
         val x = Ctx(c, k, tf, numTf)
         when (shapeId) {
             1 -> x.segments(state)
@@ -162,7 +197,7 @@ object WidgetArt {
             text(lx, ly + 5.5f, 7.5f, if (nx) RED else MUTED, it.label)
         }
         val na = ang(nowMin(s))
-        dot(cx + r * cos(na), cx + r * sin(na), 4f, Color.WHITE)
+        dot(cx + r * cos(na), cx + r * sin(na), 4f, if (light) Color.WHITE else Palette2.NAVY_DEEP)
         arc(cx + r * cos(na), cx + r * sin(na), 3f, 0f, 6.28f, BLUE, 2.2f)
         text(cx, cx - 12f, 9.5f, RED, s.nextName)
         text(cx, cx + 4f, 16f, NAVY, remainingText(s), num = true)
@@ -196,13 +231,13 @@ object WidgetArt {
 
     private fun Ctx.petals(s: PrayerUiState) {
         val cx = 90f
-        dot(cx, cx, 30f, Color.argb(180, 255, 255, 255))
+        dot(cx, cx, 30f, SOFT)
         arc(cx, cx, 30f, 0f, 6.283f, BLUE, 4f)
         s.items.forEachIndexed { i, it ->
             val a = (-PI / 2 + i * PI / 3).toFloat()
             val x = cx + 58 * cos(a); val y = cx + 58 * sin(a)
             val nx = i == s.nextIndex
-            dot(x, y, 21f, if (nx) RED else Color.argb(190, 255, 255, 255))
+            dot(x, y, 21f, if (nx) RED else SOFT)
             if (!nx) arc(x, y, 21f, 0f, 6.283f, TRACK, 0.8f)
             text(x, y - 5f, 7.5f, if (nx) Color.WHITE else NAVY, it.name)
             text(x, y + 6f, 7f, if (nx) Color.WHITE else MUTED, it.label)
@@ -216,7 +251,7 @@ object WidgetArt {
             moveTo(40 * k, 168 * k); lineTo(40 * k, 80 * k)
             quadTo(40 * k, 30 * k, 90 * k, 16 * k); quadTo(140 * k, 30 * k, 140 * k, 80 * k); lineTo(140 * k, 168 * k)
         }
-        c.drawPath(p, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.5f * k; color = Color.argb(90, 10, 36, 99) })
+        c.drawPath(p, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.5f * k; color = if (light) Color.argb(90, 10, 36, 99) else Color.argb(80, 255, 255, 255) })
         text(90f, 46f, 9f, RED, s.nextName)
         text(90f, 62f, 16f, NAVY, remainingText(s), num = true)
         text(90f, 77f, 7.5f, MUTED, "متبقي")
@@ -268,21 +303,14 @@ object WidgetArt {
         val w = px; val h = px / 2
         val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(b)
-        val bgMode = Prefs.widgetBg(ctx)
         val k = w / 340f
-        when (bgMode) {
-            2 -> card(c, w.toFloat(), h.toFloat(), k, 28f)
-            1 -> c.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), 28 * k, 28 * k, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(85, 0, 0, 0) })
-            3 -> c.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), 28 * k, 28 * k, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                shader = android.graphics.LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), 0xFFE63946.toInt(), 0xFF8D0F1E.toInt(), android.graphics.Shader.TileMode.CLAMP) })
-            else -> c.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), 28 * k, 28 * k, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                shader = android.graphics.LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), Palette2.BLUE, Palette2.NAVY_DEEP, android.graphics.Shader.TileMode.CLAMP) })
-        }
-        val light = bgMode == 2
-        val main = if (light) NAVY else Color.WHITE
+        applyTheme(ctx)
+        card(ctx, c, w.toFloat(), h.toFloat(), k, 28f)
+        val main = NAVY
         var acc = Prefs.accent(ctx)
-        if (bgMode == 3 && acc == Palette2.RED) acc = Color.WHITE
+        if (!light && acc == Palette2.RED) acc = RED
         if (light && acc == Color.WHITE) acc = RED
+        if (!light && acc == Prefs.wBgColor(ctx)) acc = Color.WHITE
         val cal = Calendar.getInstance()
         val hh = String.format(Locale.ENGLISH, "%02d", cal.get(Calendar.HOUR).let { if (it == 0) 12 else it })
         val mm = String.format(Locale.ENGLISH, "%02d", cal.get(Calendar.MINUTE))
@@ -295,9 +323,9 @@ object WidgetArt {
         val y = h * 0.56f - (p.ascent() + p.descent()) / 2f
         p.color = main; c.drawText(hh, x0, y, p)
         p.color = acc; c.drawText(mm, x0 + wH, y, p)
-        val dp = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = tf; textSize = h * 0.11f; color = if (light) MUTED else Color.argb(215, 255, 255, 255); textAlign = Paint.Align.CENTER }
+        val dp = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = tf; textSize = h * 0.11f; color = MUTED; textAlign = Paint.Align.CENTER }
         c.drawText(java.text.SimpleDateFormat("EEEE، d MMMM", Locale("ar", "EG")).format(cal.time), w / 2f, h * 0.17f, dp)
-        dp.color = if (light) NAVY else Color.WHITE; dp.textSize = h * 0.1f
+        dp.color = NAVY; dp.textSize = h * 0.1f
         c.drawText("${state.nextName} • ${state.nextLabel}", w / 2f, h * 0.92f, dp)
         return b
     }

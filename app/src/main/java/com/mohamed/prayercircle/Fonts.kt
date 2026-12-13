@@ -51,7 +51,27 @@ object Fonts {
         FontDef("harmattan", "هرمتان", "harmattan.ttf"),
         FontDef("marhey", "مرحي", "marhey.ttf", 600),
         FontDef("lalezar", "لاله‌زار", "lalezar.ttf"),
-        FontDef("rakkas", "رقّاص", "rakkas.ttf")
+        FontDef("rakkas", "رقّاص", "rakkas.ttf"),
+        FontDef("ibmplex", "IBM بلكس", "ibmplex.ttf"),
+        FontDef("alexandria", "الإسكندرية", "alexandria.ttf", 700),
+        FontDef("rubik", "روبيك", "rubik.ttf", 700),
+        FontDef("vazirmatn", "وزير", "vazirmatn.ttf", 700),
+        FontDef("baloo", "بالو بهيجان", "baloo.ttf", 700),
+        FontDef("lemonada", "ليمونادة", "lemonada.ttf", 600),
+        FontDef("playpen", "خط يد", "playpen.ttf", 600),
+        FontDef("zain", "زين", "zain.ttf"),
+        FontDef("notonaskh", "نسخ نوتو", "notonaskh.ttf", 700),
+        FontDef("scheherazade", "شهرزاد", "scheherazade.ttf"),
+        FontDef("markazi", "مركزي", "markazi.ttf", 700),
+        FontDef("lateef", "لطيف", "lateef.ttf"),
+        FontDef("mirza", "ميرزا", "mirza.ttf"),
+        FontDef("katibeh", "كاتبة", "katibeh.ttf"),
+        FontDef("gulzar", "نستعليق", "gulzar.ttf"),
+        FontDef("qahiri", "قاهري كوفي", "qahiri.ttf"),
+        FontDef("reemkufifun", "ريم كوفي فن", "reemkufifun.ttf", 700),
+        FontDef("reemkufiink", "ريم كوفي ملون", "reemkufiink.ttf"),
+        FontDef("jomhuria", "جمهورية", "jomhuria.ttf"),
+        FontDef("blaka", "بلاكا", "blaka.ttf")
     )
 
     private val cache = HashMap<String, Typeface>()

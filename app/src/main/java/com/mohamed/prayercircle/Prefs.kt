@@ -60,6 +60,17 @@ object Prefs {
     fun wpPrimary(c: Context) = sp(c).getInt("wp_primary", 0xFFFFFFFF.toInt())
     fun setWpPrimary(c: Context, v: Int) = sp(c).edit().putInt("wp_primary", v).apply()
 
+    fun wBgColor(c: Context) = sp(c).getInt("w_bg_color", Palette2.NAVY)
+    fun setWBgColor(c: Context, v: Int) = sp(c).edit().putInt("w_bg_color", v).apply()
+
+    fun wBgAlpha(c: Context) = sp(c).getFloat("w_bg_alpha", 0.92f)
+    fun setWBgAlpha(c: Context, v: Float) = sp(c).edit().putFloat("w_bg_alpha", v).apply()
+
+    fun wPattern(c: Context) = sp(c).getFloat("w_pattern", 0.14f)
+    fun setWPattern(c: Context, v: Float) = sp(c).edit().putFloat("w_pattern", v).apply()
+
+    fun widgetKey(c: Context) = "${wBgColor(c)}-${wBgAlpha(c)}-${wPattern(c)}-${arabicFont(c)}-${clockFont(c)}-${accent(c)}"
+
     fun customVer(c: Context) = sp(c).getLong("custom_ver", 0L)
     fun bumpCustomVer(c: Context) = sp(c).edit().putLong("custom_ver", System.currentTimeMillis()).apply()
 }

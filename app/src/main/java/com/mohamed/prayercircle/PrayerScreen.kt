@@ -22,6 +22,10 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.border
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -189,15 +193,17 @@ fun PrayerScreen(state: PrayerUiState, now: Long, onCity: (Int) -> Unit) {
             Text("أشكال ودجت الصلاة", fontSize = 17.sp, fontWeight = FontWeight.Black, color = Navy)
             Text("دوس «إضافة» عشان تحطه على الشاشة الرئيسية", fontSize = 12.sp, color = Muted)
             Spacer(Modifier.height(10.dp))
-            val fontKey = Prefs.arabicFont(ctx) + Prefs.clockFont(ctx)
-            val thumbs = remember(state.nextMillis, now / 60_000L, fontKey) {
+            var wKey by remember { mutableStateOf(Prefs.widgetKey(ctx)) }
+            WidgetStyleControls { wKey = Prefs.widgetKey(ctx) }
+            Spacer(Modifier.height(12.dp))
+            val thumbs = remember(state.nextMillis, now / 60_000L, wKey, Prefs.widgetKey(ctx)) {
                 WidgetArt.shapes.map { WidgetArt.render(ctx, it.id, state, 420) }
             }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 itemsIndexed(WidgetArt.shapes) { i, shape ->
                     Column(
                         Modifier.width(if (shape.wide) 250.dp else 170.dp).clip(RoundedCornerShape(22.dp))
-                            .background(Brush.linearGradient(listOf(Color(0xFF1D3C8F), Color(0xFF8D2A45))))
+                            .background(Brush.linearGradient(listOf(Color(0xFF7D8FB3), Color(0xFFB37D8F))))
                             .padding(10.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -297,3 +303,48 @@ private fun PrayerRow(item: PrayerItem, icon: ImageVector, isNext: Boolean, pass
 
 @Suppress("unused")
 private fun Color.argb() = this.toArgb()
+
+
+@Composable
+fun WidgetStyleControls(onChange: () -> Unit) {
+    val ctx = LocalContext.current
+    var color by remember { mutableStateOf(Prefs.wBgColor(ctx)) }
+    var alpha by remember { mutableStateOf(Prefs.wBgAlpha(ctx)) }
+    var pattern by remember { mutableStateOf(Prefs.wPattern(ctx)) }
+    var job by remember { mutableStateOf(0) }
+    fun changed() { onChange(); job++; WidgetUpdater.updateAll(ctx) }
+    Card(
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(2.dp)
+    ) {
+        Column(Modifier.padding(14.dp)) {
+            Text("لون خلفية الودجت", fontWeight = FontWeight.Bold, color = Navy, fontSize = 14.sp)
+            Spacer(Modifier.height(8.dp))
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(WidgetArt.bgChoices) { col ->
+                    val on = col == color
+                    Box(
+                        Modifier.size(if (on) 36.dp else 30.dp).clip(CircleShape).background(Color(col))
+                            .border(if (on) 3.dp else 1.dp, if (on) Red else Color(0x33000000), CircleShape)
+                            .clickable { color = col; Prefs.setWBgColor(ctx, col); changed() }
+                    )
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Text("الشفافية: ${(100 - alpha * 100).toInt()}%", fontWeight = FontWeight.Bold, color = Navy, fontSize = 13.sp)
+            Slider(
+                value = 1f - alpha, valueRange = 0f..0.9f,
+                onValueChange = { alpha = 1f - it }, onValueChangeFinished = { Prefs.setWBgAlpha(ctx, alpha); changed() },
+                colors = SliderDefaults.colors(thumbColor = Red, activeTrackColor = Red, inactiveTrackColor = Navy.copy(alpha = 0.15f))
+            )
+            Text("وضوح الزخرفة", fontWeight = FontWeight.Bold, color = Navy, fontSize = 13.sp)
+            Slider(
+                value = pattern, valueRange = 0f..0.45f,
+                onValueChange = { pattern = it }, onValueChangeFinished = { Prefs.setWPattern(ctx, pattern); changed() },
+                colors = SliderDefaults.colors(thumbColor = Red, activeTrackColor = Red, inactiveTrackColor = Navy.copy(alpha = 0.15f))
+            )
+            Text("فونت الكلام والأرقام بيتغير من تاب «الساعات».", fontSize = 12.sp, color = Muted)
+        }
+    }
+}

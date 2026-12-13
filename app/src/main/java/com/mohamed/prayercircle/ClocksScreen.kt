@@ -205,20 +205,7 @@ fun ClocksScreen(
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column {
                 Spacer(Modifier.height(6.dp))
-                Text("خلفية الودجت الرقمي", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Navy)
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("كحلي", "زجاجي", "أبيض", "أحمر").forEachIndexed { i, label ->
-                        val on = widgetBg == i
-                        Box(
-                            Modifier.clip(RoundedCornerShape(50))
-                                .background(if (on) Navy else Color.White)
-                                .border(1.dp, Navy.copy(alpha = 0.2f), RoundedCornerShape(50))
-                                .clickable { widgetBg = i; Prefs.setWidgetBg(ctx, i); WidgetUpdater.updateAll(ctx) }
-                                .padding(horizontal = 16.dp, vertical = 8.dp)
-                        ) { Text(label, color = if (on) Color.White else Navy, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
-                    }
-                }
+                Text("لون وشفافية الودجت بتتظبط من تاب «المواقيت» تحت.", fontSize = 12.sp, color = Muted)
                 Spacer(Modifier.height(16.dp))
                 Button(
                     onClick = {
