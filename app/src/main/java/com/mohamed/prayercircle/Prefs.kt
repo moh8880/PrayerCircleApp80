@@ -75,7 +75,11 @@ object Prefs {
     fun wProgColor(c: Context) = sp(c).getInt("w_prog_color", 0xFF2F6FED.toInt())
     fun setWProgColor(c: Context, v: Int) = sp(c).edit().putInt("w_prog_color", v).apply()
 
-    fun widgetKey(c: Context) = "${wBgColor(c)}-${wBgAlpha(c)}-${wPattern(c)}-${arabicFont(c)}-${clockFont(c)}-${accent(c)}-${wNextColor(c)}-${wProgColor(c)}"
+    /** Minutes before the next prayer when the digital widget's countdown turns red. */
+    fun warnMin(c: Context) = sp(c).getInt("w_warn_min", 10)
+    fun setWarnMin(c: Context, v: Int) = sp(c).edit().putInt("w_warn_min", v).apply()
+
+    fun widgetKey(c: Context) = "${warnMin(c)}-${wBgColor(c)}-${wBgAlpha(c)}-${wPattern(c)}-${arabicFont(c)}-${clockFont(c)}-${accent(c)}-${wNextColor(c)}-${wProgColor(c)}"
 
     fun customVer(c: Context) = sp(c).getLong("custom_ver", 0L)
     fun bumpCustomVer(c: Context) = sp(c).edit().putLong("custom_ver", System.currentTimeMillis()).apply()

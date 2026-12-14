@@ -14,8 +14,8 @@ object Fonts {
         FontDef("bigsh_black", "Big Shoulders تقيل", "bigshoulders.ttf", 900),
         FontDef("oswald_thin", "Oswald رفيع", "oswald.ttf", 200),
         FontDef("oswald_bold", "Oswald عريض", "oswald.ttf", 600),
-        FontDef("saira_light", "Saira رفيع", "saira_light.ttf"),
-        FontDef("saira_bold", "Saira عريض", "saira_bold.ttf"),
+        FontDef("saira_light", "Saira رفيع", "saira.ttf", 300),
+        FontDef("saira_bold", "Saira عريض", "saira.ttf", 700),
         FontDef("bebas", "Bebas Neue", "bebas.ttf"),
         FontDef("anton", "Anton", "anton.ttf"),
         FontDef("teko_light", "Teko خفيف", "teko.ttf", 300),
@@ -86,6 +86,22 @@ object Fonts {
         } catch (e: Exception) { Typeface.DEFAULT_BOLD }
         cache[key] = tf
         return tf
+    }
+
+    private val variable = setOf("alexandria.ttf", "antonio.ttf", "baloo.ttf", "bigshoulders.ttf", "cairo.ttf", "changa.ttf",
+        "elmessiri.ttf", "kufam.ttf", "lemonada.ttf", "mada.ttf", "marhey.ttf", "markazi.ttf", "notokufi.ttf", "notonaskh.ttf",
+        "orbitron.ttf", "oswald.ttf", "playpen.ttf", "readexpro.ttf", "reemkufi.ttf", "reemkufifun.ttf", "rubik.ttf", "teko.ttf",
+        "vazirmatn.ttf", "saira.ttf")
+
+    /** Hours (heavy) and minutes (two steps lighter) in the chosen clock font. fakeBold = font has no weight axis. */
+    class ClockPair(val hours: Typeface, val minutes: Typeface, val fakeBold: Boolean)
+
+    fun clockPair(ctx: Context): ClockPair {
+        val def = clockDef(Prefs.clockFont(ctx))
+        if (def.file == null) return ClockPair(Typeface.create("sans-serif-black", Typeface.NORMAL), Typeface.create("sans-serif-light", Typeface.NORMAL), false)
+        if (def.file in variable) return ClockPair(load(ctx, FontDef(def.id + "_h", "", def.file, 750)), load(ctx, FontDef(def.id + "_m", "", def.file, 250)), false)
+        val tf = load(ctx, def)
+        return ClockPair(tf, tf, true)
     }
 
     fun clockDef(id: String) = clock.firstOrNull { it.id == id } ?: clock[0]

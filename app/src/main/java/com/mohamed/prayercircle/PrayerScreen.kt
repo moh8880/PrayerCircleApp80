@@ -353,6 +353,19 @@ fun WidgetStyleControls(onChange: () -> Unit) {
             Text("لون الوقت اللي عدّى", fontWeight = FontWeight.Bold, color = Navy, fontSize = 13.sp)
             AccentRow(progCol) { progCol = it; Prefs.setWProgColor(ctx, it); changed() }
             Spacer(Modifier.height(8.dp))
+            Text("الويدجت الرقمي يقلب أحمر قبل الصلاة بـ", fontWeight = FontWeight.Bold, color = Navy, fontSize = 13.sp)
+            var warnMin by remember { mutableStateOf(Prefs.warnMin(ctx)) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
+                listOf(5, 10, 15, 20, 30).forEach { m ->
+                    val on = m == warnMin
+                    Box(
+                        Modifier.clip(RoundedCornerShape(50)).background(if (on) Red else Navy.copy(alpha = 0.08f))
+                            .clickable { warnMin = m; Prefs.setWarnMin(ctx, m); changed() }
+                            .padding(horizontal = 14.dp, vertical = 7.dp)
+                    ) { Text("$m د", color = if (on) Color.White else Navy, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
             Text("فونت الكلام والأرقام بيتغير من تاب «الساعات».", fontSize = 12.sp, color = Muted)
         }
     }
