@@ -173,6 +173,170 @@ object WidgetArt {
         val bmp = Bitmap.createBitmap((wU * k).toInt(), (hU * k).toInt(), Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val tf = Fonts.arabicTf(ctx) ?: Typeface.create("sans-serif", Typeface.BOLD)
+        val numTf = Fonts.clockTf(ctx) ?: Typeface.create("sans-serif", Typeface.BOLD)
+        applyTheme(ctx)
+        card(ctx, c, wU * k, hU * k, k, shape.radius)
+        if (shapeId >= 6) {
+            WidgetShapes2.draw(shapeId, c, k, wU, hU, tf, numTf, state, shape.radius)
+            return bmp
+        }
+        val x = Ctx(c, k, tf, numTf)
+        when (shapeId) {
+            1 -> x.segments(state)
+            2 -> x.petals(state)
+            3 -> x.arch(state)
+            4 -> x.small(state)
+            5 -> x.sun(state)
+            else -> x.ring(state)
+        }
+        return bmp
+    }
+
+    private fun mins(state: PrayerUiState): List<Float> {
+        val tz = java.util.TimeZone.getTimeZone(state.city.tz)
+        return state.items.map { minutesOfDay(it.time, tz).toFloat() }
+    }
+
+    private fun nowMin(state: PrayerUiState): Float {
+        val cal = Calendar.getInstance(java.util.TimeZone.getTimeZone(state.city.tz))
+        return (cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)).toFloat()
+    }
+
+    private fun prevMin(state: PrayerUiState): Float {
+        val tz = java.util.TimeZone.getTimeZone(state.city.tz)
+        return minutesOfDay(java.util.Date(state.prevMillis), tz).toFloat()
+    }
+
+    private fun Ctx.ring(s: PrayerUiState) {
+        val cx = 90f; val r = 44f
+        arc(cx, cx, r, 0f, (2 * PI).toFloat() - 0.0001f, TRACK, 6f)
+        arc(cx, cx, r, ang(prevMin(s)), ang(nowMin(s)), BLUE, 6f)
+        val m = mins(s)
+        s.items.forEachIndexed { i, it ->
+            val a = ang(m[i]); val nx = i == s.nextIndex
+            dot(cx + r * cos(a), cx + r * sin(a), if (nx) 5f else 3.5f, if (nx) RED else NAVY)
+            val lx = cx + (r + 24) * cos(a); val ly = cx + (r + 24) * sin(a)
+            text(lx, ly - 5f, 8f, if (nx) RED else NAVY, it.name)
+            text(lx, ly + 5.5f, 7.5f, if (nx) RED else MUTED, it.label)
+        }
+        val na = ang(nowMin(s))
+        dot(cx + r * cos(na), cx + r * sin(na), 4f, if (light) Color.WHITE else Palette2.NAVY_DEEP)
+        arc(cx + r * cos(na), cx + r * sin(na), 3f, 0f, 6.28f, BLUE, 2.2f)
+        text(cx, cx - 12f, 9.5f, RED, s.nextName)
+        text(cx, cx + 4f, 16f, NAVY, remainingText(s), num = true)
+        text(cx, cx + 18f, 7.5f, MUTED, "متبقي")
+    }
+
+    private fun Ctx.segments(s: PrayerUiState) {
+        val cx = 90f; val r = 46f; val g = 0.05f
+        val m = mins(s).toMutableList(); m.add(m[0] + 1440f)
+        val cur = (s.nextIndex + 5) % 6
+        for (i in 0 until 6) {
+            val col = when {
+                i == cur -> TRACK
+                s.isTomorrow -> BLUE
+                i < cur -> BLUE
+                else -> TRACK
+            }
+            arc(cx, cx, r, ang(m[i]) + g, ang(m[i + 1]) - g, col, 11f)
+        }
+        val curStart = if (cur == 5 && nowMin(s) < m[0]) m[5] - 1440f else m[cur]
+        arc(cx, cx, r, ang(curStart) + g, ang(nowMin(s)), RED, 11f)
+        s.items.forEachIndexed { i, it ->
+            val a = ang(m[i]); val nx = i == s.nextIndex
+            val lx = cx + (r + 25) * cos(a); val ly = cx + (r + 25) * sin(a)
+            text(lx, ly - 5f, 8f, if (nx) RED else NAVY, it.name)
+            text(lx, ly + 5.5f, 7.5f, if (nx) RED else MUTED, it.label)
+        }
+        text(cx, cx - 10f, 8.5f, MUTED, "${s.nextName} بعد")
+        text(cx, cx + 6f, 17f, NAVY, remainingText(s), num = true)
+    }
+
+    private fun Ctx.petals(s: PrayerUiState) {
+        val cx = 90f
+        dot(cx, cx, 30f, SOFT)
+        arc(cx, cx, 30f, 0f, 6.283f, BLUE, 4f)
+        s.items.forEachIndexed { i, it ->
+            val a = (-PI / 2 + i * PI / 3).toFloat()
+            val x = cx + 58 * cos(a); val y = cx + 58 * sin(a)
+            val nx = i == s.nextIndex
+            dot(x, y, 21f, if (nx) RED else SOFT)
+            if (!nx) arc(x, y, 21f, 0f, 6.283f, TRACK, 0.8f)
+            text(x, y - 5f, 7.5f, if (nx) Color.WHITE else NAVY, it.name)
+            text(x, y + 6f, 7f, if (nx) Color.WHITE else MUTED, it.label)
+        }
+        text(cx, cx - 7f, 8f, RED, s.nextName)
+        text(cx, cx + 7f, 12f, NAVY, remainingText(s), num = true)
+    }
+
+    private fun Ctx.arch(s: PrayerUiState) {
+        val p = Path().apply {
+            moveTo(40 * k, 168 * k); lineTo(40 * k, 80 * k)
+            quadTo(40 * k, 30 * k, 90 * k, 16 * k); quadTo(140 * k, 30 * k, 140 * k, 80 * k); lineTo(140 * k, 168 * k)
+        }
+        c.drawPath(p, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.5f * k; color = if (light) Color.argb(90, 10, 36, 99) else Color.argb(80, 255, 255, 255) })
+        text(90f, 46f, 9f, RED, s.nextName)
+        text(90f, 62f, 16f, NAVY, remainingText(s), num = true)
+        text(90f, 77f, 7.5f, MUTED, "متبقي")
+        val name = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 8f * k; typeface = tf; textAlign = Paint.Align.RIGHT }
+        val time = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 8f * k; typeface = tf; textAlign = Paint.Align.LEFT }
+        s.items.forEachIndexed { i, it ->
+            val y = 95f + i * 12.5f
+            val nx = i == s.nextIndex
+            if (nx) c.drawRoundRect(RectF(48 * k, (y - 6) * k, 132 * k, (y + 6) * k), 6 * k, 6 * k, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = RED })
+            name.color = if (nx) Color.WHITE else NAVY
+            time.color = if (nx) Color.WHITE else MUTED
+            val by = y * k - (name.ascent() + name.descent()) / 2f
+            c.drawText(it.name, 126 * k, by, name)
+            c.drawText(it.label, 54 * k, by, time)
+        }
+    }
+
+    private fun Ctx.small(s: PrayerUiState) {
+        val cx = 90f; val r = 50f
+        arc(cx, cx, r, 0f, 6.283f, TRACK, 9f)
+        arc(cx, cx, r, (-PI / 2).toFloat(), (-PI / 2 + 2 * PI * s.progress()).toFloat(), BLUE, 9f)
+        text(cx, cx - 16f, 12f, RED, s.nextName)
+        text(cx, cx + 4f, 22f, NAVY, remainingText(s), num = true)
+        text(cx, cx + 23f, 10f, MUTED, s.nextLabel)
+    }
+
+    private fun Ctx.sun(s: PrayerUiState) {
+        val cx = 170f; val cy = 128f; val r = 100f
+        val m = mins(s)
+        val start = m[0]; val end = m[5]
+        fun sa(v: Float) = (PI + ((v - start) / (end - start)).coerceIn(0f, 1f) * PI).toFloat()
+        arc(cx, cy, r, PI.toFloat(), (2 * PI).toFloat(), TRACK, 5f)
+        val now = nowMin(s)
+        if (now > start) arc(cx, cy, r, PI.toFloat(), sa(now), BLUE, 5f)
+        s.items.forEachIndexed { i, it ->
+            val t = sa(m[i]); val nx = i == s.nextIndex
+            dot(cx + r * cos(t), cy + r * sin(t), 4.5f, if (nx) RED else NAVY)
+            val lx = cx + (r - 24) * cos(t); val ly = cy + (r - 24) * sin(t)
+            text(lx, ly - 5f, 8.5f, if (nx) RED else NAVY, it.name)
+            text(lx, ly + 6f, 8f, if (nx) RED else MUTED, it.label)
+        }
+        c.drawLine(40 * k, cy * k, 300 * k, cy * k, Paint().apply { color = TRACK; strokeWidth = 1f * k })
+        text(cx, cy + 17f, 15f, NAVY, remainingText(s), num = true)
+        text(cx, cy + 32f, 8.5f, RED, "${s.nextName} ${s.nextLabel}")
+    }
+
+    /** Digital clock widget rendered as a picture so it can use the chosen font and colours. */
+    fun digital(ctx: Context, state: PrayerUiState, px: Int = 640): Bitmap {
+        val w = px; val h = px / 2
+        val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(b)
+        val k = w / 340f
+        applyTheme(ctx)
+        card(ctx, c, w.toFloat(), h.toFloat(), k, 28f)
+        val main = NAVY
+        var acc = Prefs.accent(ctx)
+        if (!light && acc == Palette2.RED) acc = RED
+        if (light && acc == Color.WHITE) acc = RED
+        if (!light && acc == Prefs.wBgColor(ctx)) acc = Color.WHITE
+        val cal = Calendar.getInstance()
+        val hh = String.format(Locale.ENGLISH, "%02d", cal.get(Calendar.HOUR).let { if (it == 0) 12 else it })
+        val mm = String.format(Locale.ENGLISH, "%02d", cal.get(Calendar.MINUTE))
         val tf = Fonts.arabicTf(ctx) ?: Typeface.create("sans-serif", Typeface.BOLD)
         val pair = Fonts.clockPair(ctx)
         val hp = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = pair.hours; textSize = h * 0.62f }
