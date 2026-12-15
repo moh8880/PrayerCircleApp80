@@ -79,7 +79,11 @@ object Prefs {
     fun warnMin(c: Context) = sp(c).getInt("w_warn_min", 10)
     fun setWarnMin(c: Context, v: Int) = sp(c).edit().putInt("w_warn_min", v).apply()
 
-    fun widgetKey(c: Context) = "${warnMin(c)}-${wBgColor(c)}-${wBgAlpha(c)}-${wPattern(c)}-${arabicFont(c)}-${clockFont(c)}-${accent(c)}-${wNextColor(c)}-${wProgColor(c)}"
+    /** Hours colour for clocks (0 = automatic / style default). */
+    fun hourColor(c: Context) = sp(c).getInt("hour_color", 0)
+    fun setHourColor(c: Context, v: Int) = sp(c).edit().putInt("hour_color", v).apply()
+
+    fun widgetKey(c: Context) = "${hourColor(c)}-${warnMin(c)}-${wBgColor(c)}-${wBgAlpha(c)}-${wPattern(c)}-${arabicFont(c)}-${clockFont(c)}-${accent(c)}-${wNextColor(c)}-${wProgColor(c)}"
 
     fun customVer(c: Context) = sp(c).getLong("custom_ver", 0L)
     fun bumpCustomVer(c: Context) = sp(c).edit().putLong("custom_ver", System.currentTimeMillis()).apply()

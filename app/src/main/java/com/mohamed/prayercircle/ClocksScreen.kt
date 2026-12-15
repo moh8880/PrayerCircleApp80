@@ -129,6 +129,7 @@ fun ClocksScreen(
 ) {
     val ctx = LocalContext.current
     var widgetBg by remember { mutableIntStateOf(Prefs.widgetBg(ctx)) }
+    var hourCol by remember { mutableIntStateOf(Prefs.hourColor(ctx)) }
     val sel = ClockRenderer.style(selected)
 
     LazyVerticalGrid(
@@ -154,26 +155,18 @@ fun ClocksScreen(
                                 android.graphics.Color.argb(18, 255, 255, 255), 2f)
                         }
                     }
-                    ClockFace(selected, accent, now, Modifier.size(240.dp))
+                    ClockFace(selected, accent, now, Modifier.size(240.dp), primary = hourCol.takeIf { it != 0 })
                     Text(sel.name, color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp))
                 }
                 Spacer(Modifier.height(16.dp))
-                Text("لون العقرب / الدقايق", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Navy)
-                Spacer(Modifier.height(8.dp))
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    accentChoices.forEach { col ->
-                        val on = col == accent
-                        Box(
-                            Modifier.size(if (on) 36.dp else 30.dp).clip(CircleShape).background(Color(col))
-                                .border(if (on) 3.dp else 1.dp, if (on) Navy else Color(0x33000000), CircleShape)
-                                .clickable { onAccent(col) },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (on) Icon(Icons.Filled.Check, null, tint = if (col == 0xFFFFFFFF.toInt()) Navy else Color.White, modifier = Modifier.size(18.dp))
-                        }
-                    }
-                }
+                Text("لون الساعات", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Navy)
+                Spacer(Modifier.height(4.dp))
+                ColorChooser(hourCol, allowAuto = true) { hourCol = it; Prefs.setHourColor(ctx, it); WidgetUpdater.updateAll(ctx) }
+                Spacer(Modifier.height(12.dp))
+                Text("لون الدقايق والعقرب", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Navy)
+                Spacer(Modifier.height(4.dp))
+                ColorChooser(accent) { onAccent(it) }
                 Spacer(Modifier.height(16.dp))
                 FontPickers(accent, clockFont, arabicFont, onClockFont, onArabicFont)
                 Spacer(Modifier.height(16.dp))
@@ -192,7 +185,7 @@ fun ClocksScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Box(contentAlignment = Alignment.TopEnd) {
-                    ClockFace(st.id, accent, now, Modifier.fillMaxWidth().aspectRatio(1f))
+                    ClockFace(st.id, accent, now, Modifier.fillMaxWidth().aspectRatio(1f), primary = hourCol.takeIf { it != 0 })
                     if (on) Box(
                         Modifier.size(24.dp).clip(CircleShape).background(Red), contentAlignment = Alignment.Center
                     ) { Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(16.dp)) }

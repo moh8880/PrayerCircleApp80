@@ -347,7 +347,7 @@ object WidgetArt {
         if (tw > w * 0.88f) { val f = w * 0.88f / tw; hp.textSize *= f; mp.textSize *= f; hp.strokeWidth *= f; tw *= f }
         val x0 = (w - tw) / 2f
         val y = h * 0.53f - (hp.ascent() + hp.descent()) / 2f
-        hp.color = main; c.drawText(hh, x0, y, hp)
+        hp.color = Prefs.hourColor(ctx).takeIf { it != 0 } ?: main; c.drawText(hh, x0, y, hp)
         mp.color = acc; c.drawText(mm, x0 + hp.measureText(hh) + gap, y, mp)
 
         // date — pure white on dark cards
