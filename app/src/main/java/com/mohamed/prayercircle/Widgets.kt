@@ -392,6 +392,7 @@ object WidgetUpdater {
         PendingIntent.getActivity(ctx, 1, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
     fun updateAll(ctx: Context) {
+        try { FajrAlarm.schedule(ctx) } catch (_: Exception) {}
         val mgr = AppWidgetManager.getInstance(ctx)
         val state = PrayerCalculator.getPrayerState(ctx)
         var any = false

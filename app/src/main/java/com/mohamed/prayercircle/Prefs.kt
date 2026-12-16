@@ -79,6 +79,9 @@ object Prefs {
     fun warnMin(c: Context) = sp(c).getInt("w_warn_min", 10)
     fun setWarnMin(c: Context, v: Int) = sp(c).edit().putInt("w_warn_min", v).apply()
 
+    fun fajrAlarm(c: Context) = sp(c).getBoolean("fajr_alarm", false)
+    fun setFajrAlarm(c: Context, v: Boolean) = sp(c).edit().putBoolean("fajr_alarm", v).apply()
+
     /** Hours colour for clocks (0 = automatic / style default). */
     fun hourColor(c: Context) = sp(c).getInt("hour_color", 0)
     fun setHourColor(c: Context, v: Int) = sp(c).edit().putInt("hour_color", v).apply()

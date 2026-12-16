@@ -73,6 +73,16 @@ object PrayerCalculator {
         }
     }
 
+    /** Fajr whose last alarm (fajr + lastOffsetMin) is still ahead: today's or tomorrow's. */
+    fun nextFajr(city: City, lastOffsetMin: Int, now: Long = System.currentTimeMillis()): Long {
+        val tz = TimeZone.getTimeZone(city.tz)
+        val today = Calendar.getInstance(tz).apply { timeInMillis = now }
+        val f = times(city, today).fajr.time
+        if (f + lastOffsetMin * 60_000L > now) return f
+        val t = (today.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, 1) }
+        return times(city, t).fajr.time
+    }
+
     fun formatRemaining(ms: Long, seconds: Boolean): String {
         val totalSec = ms / 1000
         val h = totalSec / 3600

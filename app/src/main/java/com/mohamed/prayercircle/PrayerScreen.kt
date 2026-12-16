@@ -189,6 +189,8 @@ fun PrayerScreen(state: PrayerUiState, now: Long, onCity: (Int) -> Unit) {
                     }
                 }
             }
+            Spacer(Modifier.height(14.dp))
+            FajrAlarmCard(now)
             Spacer(Modifier.height(18.dp))
             Text("أشكال ودجت الصلاة", fontSize = 17.sp, fontWeight = FontWeight.Black, color = Navy)
             Text("دوس «إضافة» عشان تحطه على الشاشة الرئيسية", fontSize = 12.sp, color = Muted)
