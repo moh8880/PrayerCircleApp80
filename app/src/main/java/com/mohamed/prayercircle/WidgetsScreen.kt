@@ -42,6 +42,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+/** Shapes 6 and 8 carry a full table, so they need the whole row too. */
+private fun fullRow(s: WidgetArt.Shape) = s.wide || s.id == 6 || s.id == 8
+
 /** Wide shapes take a full row, square ones sit in pairs. */
 private val widgetOrder = listOf(5, 3, 0, 6, 1, 2, 7, 4, 10, 8, 9, 11, 12, 13)
 
@@ -63,9 +66,9 @@ fun WidgetsScreen(state: PrayerUiState, now: Long) {
                 Box(Modifier.fillMaxWidth().height(1.dp).background(Hairline))
             }
         }
-        gridItems(shapes, key = { it.id }, span = { GridItemSpan(if (it.wide) maxLineSpan else 1) }) { shape ->
+        gridItems(shapes, key = { it.id }, span = { GridItemSpan(if (fullRow(it)) maxLineSpan else 1) }) { shape ->
             val img = remember(state.nextMillis, now / 60_000L, key) {
-                WidgetArt.render(ctx, shape.id, state, if (shape.wide) 900 else 480).asImageBitmap()
+                WidgetArt.render(ctx, shape.id, state, if (fullRow(shape)) 900 else 480).asImageBitmap()
             }
             Column {
                 Image(img, shape.name, modifier = Modifier.fillMaxWidth().aspectRatio(shape.wU / shape.hU))
