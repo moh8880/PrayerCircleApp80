@@ -2,6 +2,9 @@ name: Design screenshots
 on:
   push:
     branches: [design-v4-shots]
+permissions:
+  contents: write
+
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -31,5 +34,8 @@ jobs:
           target: google_apis
           disable-animations: true
           script: bash shots.sh
-      - uses: actions/upload-artifact@v4
-        with: { name: shots, path: shots }
+      - name: Save pictures to a temporary branch
+        run: |
+          git config user.name shots && git config user.email shots@users.noreply.github.com
+          git checkout --orphan shots-out && git rm -rqf --cached . && git add -f shots
+          git commit -qm "screenshots" && git push -f origin shots-out
