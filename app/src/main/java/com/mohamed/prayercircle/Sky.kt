@@ -101,7 +101,7 @@ fun DrawScope.drawSky(p: Sky, strips: SideStrips?, skyH: Float, sun: Float?, nig
     if (sun != null) {
         // Rises on the right and sets on the left, and stays low enough to leave the countdown clear.
         val x = (272f - 184f * sun) * k
-        val y = skyH - (58f + 62f * sin(sun * PI).toFloat()) * k
+        val y = skyH - (52f + 44f * sin(sun * PI).toFloat()) * k
         drawCircle(p.sun, 21f * k, Offset(x, y))
     }
     val far = Path().apply {

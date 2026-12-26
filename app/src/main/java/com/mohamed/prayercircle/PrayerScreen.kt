@@ -33,6 +33,7 @@ import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -46,7 +47,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -64,10 +64,12 @@ fun PrayerScreen(state: PrayerUiState, now: Long, strips: SideStrips?, onCity: (
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val visible = maxHeight - NAV_HEIGHT - bottomInset
-        val rowH = (visible * 0.46f / 6.5f).coerceIn(42.dp, 56.dp)
+        val skyMin = topInset + 178.dp + maxWidth * (130f / 360f)
+        // On short screens the rows give way first, so all six prayers still fit.
+        val rowH = minOf(visible * 0.46f / 6.5f, (visible - skyMin - 28.dp) / 6).coerceIn(40.dp, 56.dp)
         val listH = rowH * 6 + 28.dp
         // Skyline height grows with the width, so the sky needs at least this much for the text above it.
-        val skyH = maxOf(visible - listH, topInset + 180.dp + maxWidth * (130f / 360f)).coerceAtMost(maxOf(visible, 420.dp))
+        val skyH = maxOf(visible - listH, skyMin)
         val scroll = rememberScrollState()
         val minute = now / 60_000L * 60_000L
         val sky = remember(state, minute) { SkyClock.at(state, minute) }
@@ -85,8 +87,8 @@ fun PrayerScreen(state: PrayerUiState, now: Long, strips: SideStrips?, onCity: (
                 Spacer(Modifier.weight(1f))
                 Text(state.nextName, color = OnBg, fontSize = 21.sp)
                 Text(PrayerCalculator.formatRemaining(state.remainingMs(now), false), color = OnBg, fontSize = 68.sp, lineHeight = 74.sp,
-                    fontWeight = FontWeight(200), style = TextStyle(fontFeatureSettings = "tnum"))
-                Text(if (state.nextIndex == 1) "باقي على الشروق" else "باقي على الأذان", color = OnBg, fontSize = 14.sp)
+                    fontWeight = FontWeight(200), style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"))
+                Text(if (state.nextIndex == 1) "باقي على الشروق" else "باقي على الأذان", color = OnBg, fontSize = 14.sp, lineHeight = 18.sp)
                 Spacer(Modifier.weight(1f))
                 Spacer(Modifier.height(this@BoxWithConstraints.maxWidth * (130f / 360f)))
             }
