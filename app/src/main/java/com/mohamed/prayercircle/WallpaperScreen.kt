@@ -46,9 +46,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -186,17 +184,15 @@ fun WallpaperScreen(now: Long, state: PrayerUiState, accent: Int, fontKey: Strin
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)
     ) {
-        Text("الخلفيات", fontSize = 26.sp, fontWeight = FontWeight.Black, color = Navy)
-        Text("خلفية بساعة حية للشاشة الرئيسية أو شاشة القفل", fontSize = 13.sp, color = Muted)
-        Spacer(Modifier.height(16.dp))
+        ScreenTitle("الخلفيات")
 
         // phone mockup
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Box(
                 Modifier.width(230.dp).height(480.dp).clip(RoundedCornerShape(38.dp))
-                    .background(Color(0xFF0B0D12)).padding(7.dp)
+                    .background(Color(0xFF05070F)).padding(7.dp)
             ) {
                 Box(Modifier.fillMaxSize().clip(RoundedCornerShape(32.dp))) {
                     Canvas(Modifier.fillMaxSize()) {
@@ -231,24 +227,24 @@ fun WallpaperScreen(now: Long, state: PrayerUiState, accent: Int, fontKey: Strin
             item {
                 Box(
                     Modifier.width(70.dp).height(130.dp).clip(RoundedCornerShape(16.dp))
-                        .background(Navy.copy(alpha = 0.06f))
-                        .border(if (bgId == Backgrounds.CUSTOM) 3.dp else 1.dp, if (bgId == Backgrounds.CUSTOM) Red else Navy.copy(alpha = 0.2f), RoundedCornerShape(16.dp))
+                        .background(OnBg.copy(alpha = 0.06f))
+                        .border(if (bgId == Backgrounds.CUSTOM) 3.dp else 1.dp, if (bgId == Backgrounds.CUSTOM) OnBg else OnBg.copy(alpha = 0.2f), RoundedCornerShape(16.dp))
                         .clickable { picker.launch("image/*") },
                     contentAlignment = Alignment.Center
                 ) {
                     if (customThumb != null) Image(customThumb.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     Column(horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.85f)).padding(6.dp)) {
-                        Icon(Icons.Filled.PhotoLibrary, null, tint = Red)
-                        Text("صورتي", fontSize = 11.sp, color = Navy, fontWeight = FontWeight.Bold)
+                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xB3101A3C)).padding(6.dp)) {
+                        Icon(Icons.Filled.PhotoLibrary, null, tint = OnBg)
+                        Text("صورتي", fontSize = 11.sp, color = OnBg, fontWeight = FontWeight.Normal)
                     }
                 }
             }
             item {
                 Box(
                     Modifier.width(70.dp).height(130.dp).clip(RoundedCornerShape(16.dp))
-                        .background(Navy.copy(alpha = 0.06f))
-                        .border(if (bgId == Backgrounds.VIDEO) 3.dp else 1.dp, if (bgId == Backgrounds.VIDEO) Red else Navy.copy(alpha = 0.2f), RoundedCornerShape(16.dp))
+                        .background(OnBg.copy(alpha = 0.06f))
+                        .border(if (bgId == Backgrounds.VIDEO) 3.dp else 1.dp, if (bgId == Backgrounds.VIDEO) OnBg else OnBg.copy(alpha = 0.2f), RoundedCornerShape(16.dp))
                         .clickable {
                             if (videoThumb != null && bgId != Backgrounds.VIDEO) { bgId = Backgrounds.VIDEO; Prefs.setWpBg(ctx, bgId) }
                             else videoPicker.launch("video/*")
@@ -257,9 +253,9 @@ fun WallpaperScreen(now: Long, state: PrayerUiState, accent: Int, fontKey: Strin
                 ) {
                     if (videoThumb != null) Image(videoThumb.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     Column(horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.85f)).padding(6.dp)) {
-                        Icon(Icons.Filled.Movie, null, tint = Red)
-                        Text(if (videoThumb != null && bgId == Backgrounds.VIDEO) "غيّر الفيديو" else "فيديو", fontSize = 11.sp, color = Navy, fontWeight = FontWeight.Bold)
+                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xB3101A3C)).padding(6.dp)) {
+                        Icon(Icons.Filled.Movie, null, tint = OnBg)
+                        Text(if (videoThumb != null && bgId == Backgrounds.VIDEO) "غيّر الفيديو" else "فيديو", fontSize = 11.sp, color = OnBg, fontWeight = FontWeight.Normal)
                     }
                 }
             }
@@ -269,10 +265,10 @@ fun WallpaperScreen(now: Long, state: PrayerUiState, accent: Int, fontKey: Strin
                     Image(
                         thumbs[i].asImageBitmap(), null, contentScale = ContentScale.Crop,
                         modifier = Modifier.width(70.dp).height(130.dp).clip(RoundedCornerShape(16.dp))
-                            .border(if (on) 3.dp else 0.dp, if (on) Red else Color.Transparent, RoundedCornerShape(16.dp))
+                            .border(if (on) 3.dp else 0.dp, if (on) OnBg else Color.Transparent, RoundedCornerShape(16.dp))
                             .clickable { bgId = i; Prefs.setWpBg(ctx, i) }
                     )
-                    Text(Backgrounds.names[i], fontSize = 11.sp, color = if (on) Red else Navy, fontWeight = FontWeight.Bold)
+                    Text(Backgrounds.names[i], fontSize = 11.sp, color = if (on) OnBg else Soft, fontWeight = FontWeight.Normal)
                 }
             }
         }
@@ -284,12 +280,12 @@ fun WallpaperScreen(now: Long, state: PrayerUiState, accent: Int, fontKey: Strin
                 val on = st.id == clock
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(
-                        Modifier.size(78.dp).clip(RoundedCornerShape(20.dp)).background(tileBrush(true))
-                            .border(if (on) 3.dp else 0.dp, if (on) Red else Color.Transparent, RoundedCornerShape(20.dp))
+                        Modifier.size(78.dp).clip(RoundedCornerShape(20.dp)).background(Panel)
+                            .border(if (on) 3.dp else 0.dp, if (on) OnBg else Color.Transparent, RoundedCornerShape(20.dp))
                             .clickable { clock = st.id; Prefs.setWpClock(ctx, st.id) }
                             .padding(6.dp)
                     ) { ClockFace(st.id, accent, now, Modifier.fillMaxSize(), seconds = false) }
-                    Text(st.name, fontSize = 11.sp, color = if (on) Red else Navy, fontWeight = FontWeight.Bold)
+                    Text(st.name, fontSize = 11.sp, color = if (on) OnBg else Soft, fontWeight = FontWeight.Normal)
                 }
             }
         }
@@ -299,15 +295,15 @@ fun WallpaperScreen(now: Long, state: PrayerUiState, accent: Int, fontKey: Strin
         val picked = remember(bgId, customVer) { ColorExtract.pick(previewBg, "prev-$bgId-$customVer") }
         Card(
             shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            elevation = CardDefaults.cardElevation(2.dp)
+            colors = CardDefaults.cardColors(containerColor = Panel, contentColor = OnBg),
+            elevation = CardDefaults.cardElevation(0.dp)
         ) {
             Column(Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("ألوان تلقائية من الخلفية", fontWeight = FontWeight.Bold, color = Navy, modifier = Modifier.weight(1f))
+                    Text("ألوان تلقائية من الخلفية", fontWeight = FontWeight.Normal, color = OnBg, modifier = Modifier.weight(1f))
                     Switch(
                         checked = auto, onCheckedChange = { auto = it; Prefs.setWpAuto(ctx, it) },
-                        colors = SwitchDefaults.colors(checkedTrackColor = Red, checkedThumbColor = Color.White)
+                        colors = appSwitch()
                     )
                 }
                 Spacer(Modifier.height(8.dp))
@@ -318,16 +314,16 @@ fun WallpaperScreen(now: Long, state: PrayerUiState, accent: Int, fontKey: Strin
                     Swatch("الساعات", hc); Spacer(Modifier.width(12.dp)); Swatch("الدقايق", mc)
                     Spacer(Modifier.weight(1f))
                     OutlinedButton(onClick = { swap = !swap; Prefs.setWpSwap(ctx, swap) }, shape = RoundedCornerShape(14.dp)) {
-                        Icon(Icons.Filled.SwapHoriz, null, tint = Navy); Spacer(Modifier.width(4.dp))
-                        Text("اعكس", color = Navy, fontWeight = FontWeight.Bold)
+                        Icon(Icons.Filled.SwapHoriz, null, tint = OnBg); Spacer(Modifier.width(4.dp))
+                        Text("اعكس", color = OnBg, fontWeight = FontWeight.Normal)
                     }
                 }
                 if (!auto) {
                     Spacer(Modifier.height(12.dp))
-                    Text("لون الساعات", fontSize = 13.sp, color = Muted)
+                    Text("لون الساعات", fontSize = 13.sp, color = Soft)
                     ColorRow(primary) { primary = it; Prefs.setWpPrimary(ctx, it) }
                     Spacer(Modifier.height(8.dp))
-                    Text("لون الدقايق", fontSize = 13.sp, color = Muted)
+                    Text("لون الدقايق", fontSize = 13.sp, color = Soft)
                     ColorRow(accent) { onAccent(it) }
                 }
             }
@@ -336,32 +332,32 @@ fun WallpaperScreen(now: Long, state: PrayerUiState, accent: Int, fontKey: Strin
         Spacer(Modifier.height(18.dp))
         Card(
             shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            elevation = CardDefaults.cardElevation(2.dp)
+            colors = CardDefaults.cardColors(containerColor = Panel, contentColor = OnBg),
+            elevation = CardDefaults.cardElevation(0.dp)
         ) {
             Column(Modifier.padding(16.dp)) {
-                Text("حجم الساعة", fontWeight = FontWeight.Bold, color = Navy)
+                Text("حجم الساعة", fontWeight = FontWeight.Normal, color = OnBg)
                 Slider(
                     value = scale, onValueChange = { scale = it; Prefs.setWpScale(ctx, it) }, valueRange = 0.4f..0.98f,
-                    colors = SliderDefaults.colors(thumbColor = Red, activeTrackColor = Red, inactiveTrackColor = Navy.copy(alpha = 0.15f))
+                    colors = appSlider()
                 )
-                Text("مكان الساعة", fontWeight = FontWeight.Bold, color = Navy)
+                Text("مكان الساعة", fontWeight = FontWeight.Normal, color = OnBg)
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("فوق", "في النص").forEachIndexed { i, label ->
                         val on = pos == i
                         Box(
-                            Modifier.clip(RoundedCornerShape(50)).background(if (on) Navy else Navy.copy(alpha = 0.06f))
+                            Modifier.clip(RoundedCornerShape(50)).background(if (on) OnBg else Panel)
                                 .clickable { pos = i; Prefs.setWpPos(ctx, i) }.padding(horizontal = 18.dp, vertical = 8.dp)
-                        ) { Text(label, color = if (on) Color.White else Navy, fontWeight = FontWeight.Bold) }
+                        ) { Text(label, color = if (on) InkOn else OnBg, fontWeight = FontWeight.Normal) }
                     }
                 }
                 Spacer(Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("عرض الصلاة القادمة تحت الساعة", fontWeight = FontWeight.Bold, color = Navy, modifier = Modifier.weight(1f))
+                    Text("عرض الصلاة القادمة تحت الساعة", fontWeight = FontWeight.Normal, color = OnBg, modifier = Modifier.weight(1f))
                     Switch(
                         checked = showPrayer, onCheckedChange = { showPrayer = it; Prefs.setWpPrayer(ctx, it) },
-                        colors = SwitchDefaults.colors(checkedTrackColor = Red, checkedThumbColor = Color.White)
+                        colors = appSwitch()
                     )
                 }
             }
@@ -373,14 +369,14 @@ fun WallpaperScreen(now: Long, state: PrayerUiState, accent: Int, fontKey: Strin
             enabled = !busy,
             modifier = Modifier.fillMaxWidth().height(58.dp),
             shape = RoundedCornerShape(18.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Red)
+            colors = ButtonDefaults.buttonColors(containerColor = OnBg, contentColor = InkOn)
         ) {
             Icon(Icons.Filled.AutoAwesome, null); Spacer(Modifier.width(8.dp))
-            Text("تطبيق الخلفية بالساعة الحية", fontWeight = FontWeight.Black, fontSize = 16.sp)
+            Text("تطبيق الخلفية بالساعة الحية", fontWeight = FontWeight.Medium, fontSize = 16.sp)
         }
         Text(
             "بعد ما تدوس، هيظهرلك اختيار: الشاشة الرئيسية أو الرئيسية وشاشة القفل.",
-            fontSize = 12.sp, color = Muted, modifier = Modifier.padding(top = 6.dp, start = 4.dp, end = 4.dp)
+            fontSize = 12.sp, color = Soft, modifier = Modifier.padding(top = 6.dp, start = 4.dp, end = 4.dp)
         )
 
         Spacer(Modifier.height(18.dp))
@@ -395,19 +391,19 @@ fun WallpaperScreen(now: Long, state: PrayerUiState, accent: Int, fontKey: Strin
         Spacer(Modifier.height(18.dp))
         Card(
             shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = Navy.copy(alpha = 0.05f))
+            colors = CardDefaults.cardColors(containerColor = Panel, contentColor = OnBg)
         ) {
             Column(Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Lock, null, tint = Red); Spacer(Modifier.width(8.dp))
-                    Text("ساعة شاشة القفل (سامسونج)", fontWeight = FontWeight.Black, color = Navy)
+                    Icon(Icons.Filled.Lock, null, tint = OnBg); Spacer(Modifier.width(8.dp))
+                    Text("ساعة شاشة القفل (سامسونج)", fontWeight = FontWeight.Medium, color = OnBg)
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
                     "سامسونج مش بيسمح بالخلفية الحية على القفل. حط الخلفية على القفل من زرار «القفل» فوق " +
                         "(ولو فيديو: من إعدادات الخلفية في سامسونج اختار نفس الفيديو للقفل)، " +
                         "وبعدين: الإعدادات ← شاشة القفل ← تعديل ← دوس على الساعة، واختار الفونت وحط اللونين دول:",
-                    fontSize = 13.sp, color = Ink
+                    fontSize = 13.sp, color = OnBg
                 )
                 Spacer(Modifier.height(8.dp))
                 val lc = remember(bgId, customVer, auto, swap, primary, accent) {
@@ -424,11 +420,11 @@ fun WallpaperScreen(now: Long, state: PrayerUiState, accent: Int, fontKey: Strin
 @Composable
 private fun Swatch(label: String, color: Int, hex: Boolean = false) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(28.dp).clip(CircleShape).background(Color(color)).border(1.dp, Navy.copy(alpha = 0.2f), CircleShape))
+        Box(Modifier.size(28.dp).clip(CircleShape).background(Color(color)).border(1.dp, OnBg.copy(alpha = 0.2f), CircleShape))
         Spacer(Modifier.width(6.dp))
         Column {
-            Text(label, fontSize = 12.sp, color = Navy, fontWeight = FontWeight.Bold)
-            if (hex) Text(String.format("#%06X", 0xFFFFFF and color), fontSize = 11.sp, color = Muted)
+            Text(label, fontSize = 12.sp, color = OnBg, fontWeight = FontWeight.Normal)
+            if (hex) Text(String.format("#%06X", 0xFFFFFF and color), fontSize = 11.sp, color = Soft)
         }
     }
 }
@@ -441,19 +437,10 @@ private fun ColorRow(selected: Int, onPick: (Int) -> Unit) {
             val on = col == selected
             Box(
                 Modifier.size(if (on) 34.dp else 28.dp).clip(CircleShape).background(Color(col))
-                    .border(if (on) 3.dp else 1.dp, if (on) Navy else Color(0x33000000), CircleShape)
+                    .border(if (on) 3.dp else 1.dp, if (on) OnBg else Color(0x40FFFFFF), CircleShape)
                     .clickable { onPick(col) }
             )
         }
-    }
-}
-
-@Composable
-private fun SectionTitle(t: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
-        Box(Modifier.size(width = 4.dp, height = 18.dp).clip(CircleShape).background(Red))
-        Spacer(Modifier.width(8.dp))
-        Text(t, fontSize = 16.sp, fontWeight = FontWeight.Black, color = Navy)
     }
 }
 
@@ -462,8 +449,8 @@ private fun StaticBtn(label: String, icon: androidx.compose.ui.graphics.vector.I
     OutlinedButton(onClick = onClick, enabled = enabled, modifier = modifier.height(64.dp), shape = RoundedCornerShape(16.dp),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(4.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(icon, null, tint = Navy, modifier = Modifier.size(20.dp))
-            Text(label, color = Navy, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Icon(icon, null, tint = OnBg, modifier = Modifier.size(20.dp))
+            Text(label, color = OnBg, fontWeight = FontWeight.Normal, fontSize = 13.sp)
         }
     }
 }

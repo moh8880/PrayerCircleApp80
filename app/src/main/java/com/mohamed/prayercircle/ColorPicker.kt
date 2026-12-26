@@ -65,9 +65,9 @@ fun ColorChooser(selected: Int, allowAuto: Boolean = false, onPick: (Int) -> Uni
                     if (allowAuto && ri == 0) {
                         val on = selected == 0
                         Box(
-                            Modifier.clip(RoundedCornerShape(50)).background(if (on) Navy else Navy.copy(alpha = 0.08f))
+                            Modifier.clip(RoundedCornerShape(50)).background(if (on) OnBg else Panel)
                                 .clickable { onPick(0) }.padding(horizontal = 12.dp, vertical = 6.dp)
-                        ) { Text("تلقائي", color = if (on) Color.White else Navy, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
+                        ) { Text("تلقائي", color = if (on) InkOn else OnBg, fontWeight = FontWeight.Normal, fontSize = 12.sp) }
                     }
                     row.forEach { col -> Swatch(col, col == selected) { onPick(col) } }
                 }
@@ -82,7 +82,7 @@ fun ColorChooser(selected: Int, allowAuto: Boolean = false, onPick: (Int) -> Uni
             else android.graphics.Color.HSVToColor(floatArrayOf(h, (2f - l).coerceIn(0f, 1f), 1f))
         var custom by remember(selected) { mutableStateOf(mix(hue, light)) }
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
-            Text("لون حر", fontWeight = FontWeight.Bold, color = Navy, fontSize = 12.sp)
+            Text("لون حر", fontWeight = FontWeight.Normal, color = OnBg, fontSize = 12.sp)
             Box(Modifier.padding(start = 8.dp)) { Swatch(custom, custom == selected) { onPick(custom) } }
         }
         Box(Modifier.fillMaxWidth().padding(top = 4.dp).height(10.dp).clip(RoundedCornerShape(5.dp))
@@ -102,11 +102,11 @@ fun ColorChooser(selected: Int, allowAuto: Boolean = false, onPick: (Int) -> Uni
 private fun Swatch(col: Int, on: Boolean, onClick: () -> Unit) {
     Box(
         Modifier.size(if (on) 34.dp else 28.dp).clip(CircleShape).background(Color(col))
-            .border(if (on) 3.dp else 1.dp, if (on) Navy else Color(0x33000000), CircleShape)
+            .border(if (on) 3.dp else 1.dp, if (on) OnBg else Color(0x40FFFFFF), CircleShape)
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
-        if (on) Icon(Icons.Filled.Check, null, tint = if (androidx.core.graphics.ColorUtils.calculateLuminance(col) > 0.6) Navy else Color.White,
+        if (on) Icon(Icons.Filled.Check, null, tint = if (androidx.core.graphics.ColorUtils.calculateLuminance(col) > 0.6) InkOn else Color.White,
             modifier = Modifier.size(16.dp))
     }
 }

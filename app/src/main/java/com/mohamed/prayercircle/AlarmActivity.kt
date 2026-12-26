@@ -9,8 +9,7 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -30,7 +29,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -54,7 +52,7 @@ class AlarmActivity : ComponentActivity() {
         val filter = IntentFilter(ACTION_CLOSE)
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(closer, filter, RECEIVER_NOT_EXPORTED) else registerReceiver(closer, filter)
         val off = intent.getIntExtra("offset", 0)
-        setContent { AlarmScreen(off) { stop() } }
+        setContent { AppTheme { AlarmScreen(off) { stop() } } }
     }
 
     private fun stop() {
@@ -73,25 +71,20 @@ private fun AlarmScreen(offset: Int, onStop: () -> Unit) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { now = System.currentTimeMillis(); delay(1000) } }
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    Box(
-        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF1D3C8F), Color(0xFF06143A)))),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(28.dp)) {
-            Text("☾", color = Color.White, fontSize = 64.sp)
-            Spacer(Modifier.height(8.dp))
-            Text(FajrAlarm.fmt(ctx, now), color = Color.White, fontSize = 64.sp, fontWeight = FontWeight.Black)
+    val strips = rememberSideStrips()
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) { drawSky(SkyClock.dawn, strips, size.height * 0.72f, null, 0.7f) }
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.align(Alignment.TopCenter).padding(top = 110.dp, start = 28.dp, end = 28.dp)) {
+            Text(FajrAlarm.fmt(ctx, now), color = Color.White, fontSize = 72.sp, fontWeight = FontWeight(200))
             Spacer(Modifier.height(12.dp))
-            Text(FajrAlarm.label(offset), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text(FajrAlarm.label(offset), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
-            Text("الصلاة خير من النوم", color = Color(0xFFFFC9CE), fontSize = 18.sp)
-            Spacer(Modifier.height(48.dp))
-            Button(onClick = onStop, shape = RoundedCornerShape(40.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE63946)),
-                modifier = Modifier.fillMaxWidth().height(64.dp)) {
-                Text("إيقاف", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
-            }
+            Text("الصلاة خير من النوم", color = Color(0xFFF6D9B8), fontSize = 18.sp)
         }
+            Button(onClick = onStop, shape = RoundedCornerShape(20.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = OnBg, contentColor = InkOn),
+                modifier = Modifier.align(Alignment.BottomCenter).padding(start = 28.dp, end = 28.dp, bottom = 72.dp).fillMaxWidth().height(68.dp)) {
+                Text("إيقاف", fontSize = 22.sp, fontWeight = FontWeight.Medium, color = InkOn)
+            }
     }
 }

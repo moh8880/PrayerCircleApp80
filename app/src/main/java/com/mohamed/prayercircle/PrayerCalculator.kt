@@ -105,4 +105,10 @@ object DateText {
 
     fun gregorian(now: Long = System.currentTimeMillis()): String =
         SimpleDateFormat("EEEE، d MMMM yyyy", Locale("ar", "EG")).format(Date(now))
+
+    /** «السبت 26 ديسمبر» with western digits, like the prayer times. */
+    fun short(now: Long = System.currentTimeMillis()): String =
+        western(SimpleDateFormat("EEEE d MMMM", Locale("ar", "EG")).format(Date(now)))
+
+    fun western(s: String): String = s.map { if (it in '\u0660'..'\u0669') '0' + (it - '\u0660') else it }.joinToString("")
 }
