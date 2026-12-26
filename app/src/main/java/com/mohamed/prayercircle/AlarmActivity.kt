@@ -30,7 +30,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -75,8 +78,12 @@ private fun AlarmScreen(offset: Int, onStop: () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) { drawSky(SkyClock.dawn, strips, size.height * 0.72f, null, 0.7f) }
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.align(Alignment.TopCenter).padding(top = 110.dp, start = 28.dp, end = 28.dp)) {
-            Text(FajrAlarm.fmt(ctx, now), color = Color.White, fontSize = 72.sp, fontWeight = FontWeight(200))
-            Spacer(Modifier.height(12.dp))
+            val clock = FajrAlarm.fmt(ctx, now)
+            Text(buildAnnotatedString {
+                append(clock.substringBefore(" "))
+                withStyle(SpanStyle(fontSize = 28.sp, fontWeight = FontWeight.Normal)) { append(" " + clock.substringAfter(" ", "")) }
+            }, color = Color.White, fontSize = 72.sp, fontWeight = FontWeight(200))
+            Spacer(Modifier.height(18.dp))
             Text(FajrAlarm.label(offset), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
             Text("الصلاة خير من النوم", color = Color(0xFFF6D9B8), fontSize = 18.sp)

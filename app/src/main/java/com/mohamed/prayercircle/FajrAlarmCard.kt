@@ -50,7 +50,7 @@ fun FajrAlarmCard(now: Long) {
     Column(Modifier.fillMaxWidth()) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
+                Column(Modifier.weight(1f).padding(end = 16.dp)) {
                     Text("منبه الفجر", fontSize = 20.sp, fontWeight = FontWeight.Medium, color = OnBg)
                     Text("يرن على الفجر، وبعده بـ 5 دقايق، وبعده بـ 10 دقايق", fontSize = 13.sp, color = Soft)
                 }
