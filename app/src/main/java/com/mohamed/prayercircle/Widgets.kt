@@ -339,20 +339,23 @@ object WidgetArt {
         val mm = String.format(Locale.ENGLISH, "%02d", cal.get(Calendar.MINUTE))
         val tf = Fonts.arabicTf(ctx) ?: Typeface.create("sans-serif", Typeface.BOLD)
         val pair = Fonts.clockPair(ctx)
-        val hp = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = pair.hours; textSize = h * 0.62f }
-        val mp = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = pair.minutes; textSize = h * 0.62f }
+        val hp = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = pair.hours; textSize = h * 0.56f }
+        val mp = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = pair.minutes; textSize = h * 0.56f }
         if (pair.fakeBold) { hp.style = Paint.Style.FILL_AND_STROKE; hp.strokeWidth = h * 0.012f }
         val gap = h * 0.03f
         var tw = hp.measureText(hh) + gap + mp.measureText(mm)
         if (tw > w * 0.88f) { val f = w * 0.88f / tw; hp.textSize *= f; mp.textSize *= f; hp.strokeWidth *= f; tw *= f }
         val x0 = (w - tw) / 2f
-        val y = h * 0.53f - (hp.ascent() + hp.descent()) / 2f
+        val y = h * 0.57f - (hp.ascent() + hp.descent()) / 2f
         hp.color = Prefs.hourColor(ctx).takeIf { it != 0 } ?: main; c.drawText(hh, x0, y, hp)
         mp.color = acc; c.drawText(mm, x0 + hp.measureText(hh) + gap, y, mp)
 
-        // date — pure white on dark cards
-        val dp = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = tf; textSize = h * 0.11f; color = main; textAlign = Paint.Align.CENTER }
-        c.drawText(java.text.SimpleDateFormat("EEEE، d MMMM", Locale("ar", "EG")).format(cal.time), w / 2f, h * 0.17f, dp)
+        // date — Gregorian line + Hijri line under it
+        val dp = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = tf; textSize = h * 0.098f; color = main; textAlign = Paint.Align.CENTER }
+        c.drawText(java.text.SimpleDateFormat("EEEE، d MMMM", Locale("ar", "EG")).format(cal.time), w / 2f, h * 0.145f, dp)
+        val hjp = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = tf; textSize = h * 0.088f; color = acc; textAlign = Paint.Align.CENTER }
+        val hijriTxt = DateText.hijri(cal.timeInMillis)
+        if (hijriTxt.isNotEmpty()) c.drawText(hijriTxt, w / 2f, h * 0.255f, hjp)
 
         // bottom row (RTL): prayer + time on the right, progress bar in the middle, remaining on the left
         val warn = state.remainingMs() <= Prefs.warnMin(ctx) * 60_000L
